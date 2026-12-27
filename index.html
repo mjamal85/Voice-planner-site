@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="en-GB"><head><meta charset="utf-8">
+<title>Voice planner</title>
+<meta name="description" content="Say a task with a day and time. Voice planner saves it, sorts it and reads it back.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0057b8"><link rel="apple-touch-icon" href="icon-192.png"><link rel="icon" href="icon-192.png">
+<style>
+@font-face{font-family:Overpass;font-weight:400;font-display:swap;src:url(o400.woff2) format('woff2')}
+@font-face{font-family:Overpass;font-weight:600;font-display:swap;src:url(o600.woff2) format('woff2')}
+@font-face{font-family:Overpass;font-weight:800;font-display:swap;src:url(o800.woff2) format('woff2')}
+@font-face{font-family:Overpass;font-weight:400;font-display:swap;src:url(x400.woff2) format('woff2');unicode-range:U+0100-02BA,U+1E00-1E9F}
+@font-face{font-family:Overpass;font-weight:600;font-display:swap;src:url(x600.woff2) format('woff2');unicode-range:U+0100-02BA,U+1E00-1E9F}
+@font-face{font-family:Overpass;font-weight:800;font-display:swap;src:url(x800.woff2) format('woff2');unicode-range:U+0100-02BA,U+1E00-1E9F}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#071a33);--ink:light-dark(#0a1c33,#f2f7ff);--soft:light-dark(#4a5a70,#a9bdd8);--line:light-dark(#cfd8e4,#24426b);--sign:light-dark(#0057b8,#003f8a);--link:light-dark(#0057b8,#8fc2ff);--red:#d4122a;--lh:1.1}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:lang(ur){--lh:1.7}:lang(ar),:lang(bn),:lang(pa){--lh:1.4}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 Overpass,system-ui,"Segoe UI","Noto Sans",Arial,sans-serif;overflow-x:clip}
+:lang(ur) body,:lang(ar) body,:lang(bn) body,:lang(pa) body{line-height:1.7}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer;min-height:44px}
+input,select{min-height:48px;border:2px solid var(--line);border-radius:8px;background:var(--bg);padding:6px 12px;width:100%}
+:focus-visible{outline:3px solid #fff;outline-offset:2px;box-shadow:0 0 0 7px #0a1c33}
+h1,h2,p{margin:0}.in{max-width:640px;margin:auto;padding-inline:max(16px,env(safe-area-inset-left)) max(16px,env(safe-area-inset-right))}[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+header{background:var(--sign);color:#fff;padding:calc(12px + env(safe-area-inset-top)) 0 22px}
+claude-header{--claude-color:#fff;--claude-background:transparent}
+.top{display:flex;align-items:center;gap:10px;margin-bottom:12px}.top h1{font-size:20px;font-weight:800;flex:1}
+#lang{width:auto;max-width:150px;min-height:44px;background:var(--sign);border-color:#fff;color:#fff;font-weight:600}
+.sign{border:4px solid #fff;border-radius:16px;padding:16px 18px}
+.sign strong{display:block;font-size:clamp(28px,7.5vw,42px);line-height:var(--lh);font-weight:800;overflow-wrap:anywhere}
+.sign div{display:flex;justify-content:space-between;gap:2px 12px;flex-wrap:wrap;font-weight:600;font-size:19px;margin-top:10px}.sign div:not(:has(span:not(:empty))){display:none}
+#mic{display:grid;place-items:center;width:156px;height:156px;border-radius:50%;margin:24px auto 12px;background:var(--red);border:8px solid #fff;color:#fff;padding:0}
+#mic svg{width:70px}#mic.on{animation:p 1.1s infinite alternate}@keyframes p{to{box-shadow:0 0 0 18px #ffffff40}}
+#msg{text-align:center;font-size:20px;font-weight:600;min-height:58px;overflow-wrap:anywhere}
+.acts{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+.acts button{background:none;border:2px solid #fff;border-radius:8px;padding:6px 16px;font-weight:600}
+#chips{display:flex;justify-content:center;flex-wrap:wrap;gap:10px;margin-bottom:14px}#chips button{background:#fff;color:#0057b8;border:0;border-radius:8px;font-weight:800;padding:8px 20px;min-height:48px}
+#f{display:flex;gap:8px;margin-top:14px}#say{border-color:#fff;flex:1}#f button{background:#fff;color:#0057b8;border:0;border-radius:8px;font-weight:800;padding:0 18px}
+</style>
+<header><div class="in">
+<claude-header class="top"><h1>Voice planner</h1><select id="lang" aria-label="Language"></select></claude-header>
+<section class="sign"><strong id="nt" dir="auto">No tasks yet</strong><div><span id="nw"></span><span id="nc"></span></div></section>
+<button id="mic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="8.5" y="2" width="7" height="12" rx="3.5" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4M8 22h8"/></svg></button>
+<p id="msg" role="status" dir="auto">Tap and talk</p>
+<div id="chips" hidden><button data-t="today"></button><button data-t="tomorrow"></button><button data-t="date"></button></div>
+<div class="acts"><button id="undo" data-t="undo" hidden>Undo</button><button id="read" data-t="read">What's on today?</button><button id="type" data-t="type">Type instead</button></div>
+<form id="f" hidden><input id="say" dir="auto" autocomplete="off" enterkeyhint="done"><button data-t="add">Add</button></form>
+</div></header>
+
+<style>
+main{padding:14px 0 calc(40px + env(safe-area-inset-bottom))}
+h2{font-size:21px;font-weight:800;padding:18px 0 6px;border-bottom:3px solid var(--link)}h2.late{border-color:var(--red)}
+.row{display:grid;grid-template-columns:52px minmax(0,1fr) auto;align-items:center;border-bottom:1px solid var(--line);min-height:64px}
+.tick{width:48px;height:48px;background:none;border:0;padding:9px}.tick i{display:block;width:30px;height:30px;border:3px solid var(--link);border-radius:50%}
+.done .tick i{background:var(--link)}.done b{text-decoration:line-through;font-weight:400}
+.open{background:none;border:0;text-align:start;padding:10px 4px;overflow-wrap:anywhere}.open b{display:block;font-weight:600;font-size:19px;line-height:1.35}.open small{font-size:15px;color:var(--soft)}
+.when::after{content:"";display:inline-block;width:8px;height:8px;border:solid var(--soft);border-width:2px 2px 0 0;transform:rotate(45deg);margin-inline-start:10px;vertical-align:2px}[dir=rtl] .when::after{transform:rotate(-135deg)}.when{pointer-events:none;font-weight:800;font-size:18px;white-space:nowrap;padding-inline-start:8px}
+#tries{display:grid;gap:8px;margin-top:12px}#tries button{text-align:start;background:none;border:2px solid var(--line);border-radius:8px;padding:10px 14px;font-size:18px}
+details{margin-top:28px;border-top:1px solid var(--line)}summary{padding:14px 0;font-weight:600;cursor:pointer;min-height:48px}
+.foot{display:grid;gap:12px}.foot label{font-size:16px;font-weight:600}.chk{display:flex;align-items:center;gap:12px;min-height:44px}.chk input{width:26px;min-height:26px;height:26px;accent-color:#0057b8}
+.foot button,dialog button,dialog a{border:2px solid var(--link);color:var(--link);background:none;border-radius:8px;padding:8px 16px;font-weight:600;min-height:48px}
+.note{color:var(--soft);font-size:15px}
+dialog{border:0;border-radius:16px;background:var(--bg);color:var(--ink);width:min(440px,calc(100% - 24px));padding:20px}dialog::backdrop{background:#000a}
+dialog form{display:grid;gap:12px}dialog label{font-size:15px;font-weight:600}.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+dialog input:focus-visible,dialog select:focus-visible{outline:none;box-shadow:none;border-color:var(--link)}
+dialog a{text-align:center;text-decoration:none;display:grid;place-items:center}dialog .go{background:#0057b8;border-color:#0057b8;color:#fff}dialog .del{border-color:var(--red);color:light-dark(#b30d21,#ff9aa6)}
+</style>
+<main><div class="in">
+<section id="help"><h2 data-t="sayit">Try saying</h2><div id="tries"></div></section>
+<div id="list"></div>
+<details><summary data-t="more">More</summary><div class="foot">
+<label class="chk" for="voice"><input type="checkbox" id="voice"><span data-t="voice">Speak replies</span></label>
+<label for="lead"><span data-t="alert">Alert before</span><select id="lead"></select></label>
+<button id="ics" data-t="cal" hidden>Save to my calendar</button><button id="copy" data-t="copy">Copy my list</button>
+<p class="note" data-t="sound"></p><p class="note" id="store" data-t="store" hidden></p><p id="priv" hidden><a href="privacy.html" data-t="privacy" style="color:var(--link)">Privacy</a></p></div></details>
+</div></main>
+<style>
+#hi{width:100%;height:100%;max-width:none;max-height:none;border-radius:0;background:var(--sign);color:#fff;padding:calc(28px + env(safe-area-inset-top)) 20px calc(20px + env(safe-area-inset-bottom))}
+#hi>div{max-width:480px;margin:auto}#hi svg{width:84px;display:block;margin:0 auto 14px;background:var(--red);border:5px solid #fff;border-radius:50%;padding:16px}
+#hi h2{border:0;text-align:center;font-size:30px;padding:0 0 18px}#langs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#langs button{border:3px solid #fff;color:#fff;border-radius:12px;font-size:20px;min-height:60px;line-height:1.5}#langs button:first-child{grid-column:1/-1;background:#fff;color:#0057b8;font-weight:800}
+</style>
+<dialog id="hi" aria-label="Choose your language"><div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="8.5" y="2" width="7" height="12" rx="3.5" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4M8 22h8"/></svg><h2>Voice planner</h2><div id="langs"></div></div></dialog>
+<dialog id="dlg"><form id="ef">
+<label for="et"><span data-t="task">Task</span><input id="et" dir="auto" required></label>
+<div class="two"><label for="ed"><span data-t="date">Date</span><input id="ed" type="date"></label><label for="eh"><span data-t="time">Time</span><input id="eh" type="time"></label></div>
+<label for="er"><span data-t="repeat">Repeat</span><select id="er"><option value="" data-t="never"></option><option value="daily" data-t="daily"></option><option value="weekdays" data-t="weekdays"></option><option value="weekly" data-t="weekly"></option><option value="monthly" data-t="monthly"></option></select></label>
+<button class="go" data-t="save">Save</button><a id="gcal" target="_blank" rel="noopener" data-t="gcal">Add to Google Calendar</a>
+<div class="two"><button type="button" class="del" id="edel" data-t="del">Delete</button><button type="button" id="ex" data-t="close">Close</button></div>
+</form></dialog>
+
+<script>
+/*PARSER*/
+const NUM={one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,fifteen:15,twenty:20,thirty:30,forty:40,'forty five':45,'forty-five':45,fifty:50,a:1,an:1,'a couple of':2};
+const n=x=>x==null?0:/^\d/.test(x)?+x:NUM[x.toLowerCase()];
+const DAY=['sunday','monday','tuesday','wednesday','thursday','friday','saturday'],D=DAY.join('|');
+const MON='jan feb mar apr may jun jul aug sep oct nov dec'.split(' ');
+const M='(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)';
+const H='(\\d{1,2}|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)';
+const F="(?=\\s*(?:$|[,.;]|on\\b|today|tomorrow|tonight|this\\b|next\\b|every|each|in the\\b|and\\b|to\\b|for\\b|with\\b|about\\b|sharp|"+D+'))';
+const P='(?: (morning|afternoon|evening|night)\\b)?';
+const pad=x=>String(x).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const plus=(d,k)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+k);
+const at=(date,time)=>{const[y,m,d]=date.split('-').map(Number),[h,i]=(time||'00:00').split(':').map(Number);return new Date(y,m-1,d,h,i)};
+function parse(raw,now=new Date(),move=false,keep=false){
+  let s=raw.replace(/’/g,"'").replace(/\b([ap])\.?\s?m\b\.?/gi,'$1m').replace(/[?!.]+\s*$/,'').replace(/\s+/g,' ').trim();
+  let date=null,time=null,repeat='',part='',hr=null,mi=0,ap='',shift=0;
+  const take=(re,fn)=>{const m=s.match(new RegExp(re,'i'));if(!m||fn(m)===false)return false;s=(s.slice(0,m.index)+' '+s.slice(m.index+m[0].length)).replace(/\s+/g,' ').trim();return true};
+  const dow=(name,next)=>{const i=DAY.indexOf(name.toLowerCase());let k=(i-now.getDay()+7)%7||7;if(next&&k<=(7-now.getDay())%7)k+=7;return plus(now,k)};
+  const md=(d,m,y)=>{let r=new Date(y?(+y<100?2000+ +y:+y):now.getFullYear(),m,+d);if(r.getDate()!=+d)return false;if(!y&&r<plus(now,0))r=new Date(now.getFullYear()+1,m,+d);date=r};
+  // repeats
+  take('\\b(?:every|each) weekday\\b|\\bon weekdays\\b',()=>{repeat='weekdays'})||
+  take('\\b(?:every|each) (morning|afternoon|evening|night)\\b',m=>{repeat='daily';part=m[1].toLowerCase()})||
+  take('\\b(?:every|each) day\\b|\\bdaily$',()=>{repeat='daily'})||
+  take('\\b(?:every|each) ('+D+')\\b'+P,m=>{repeat='weekly';const i=DAY.indexOf(m[1].toLowerCase());date=plus(now,(i-now.getDay()+7)%7);part=(m[2]||'').toLowerCase()})||
+  take('\\b(?:every|each) week\\b|\\bweekly$',()=>{repeat='weekly'})||
+  take('\\b(?:every|each) month\\b|\\bmonthly$',()=>{repeat='monthly'});
+  // relative
+  const Q='(half an|a couple of|an?|\\d+|one|two|three|four|five|six|seven|eight|nine|ten|fifteen|twenty|thirty|forty five|forty)';
+  const mins=(q,u,h)=>{const k=/^half/i.test(q)?.5:n(q)+(h?.5:0);u=u.toLowerCase();return k*(u[0]=='h'?60:u[0]=='m'?1:u[0]=='d'?1440:10080)};
+  if(move)take('\\b(?:by|back|forward|for) (?:by )?'+Q+' (minutes?|mins?|hours?|hrs?|days?|weeks?)( and a half)?\\b(?: later)?',m=>{shift=mins(m[1],m[2],m[3])});
+  take('\\bin '+Q+' (minutes?|mins?|hours?|hrs?|days?|weeks?)( and a half)?(?: time)?\\b',m=>{const k=mins(m[1],m[2],m[3]);
+    if(/^[dw]/i.test(m[2]))date=plus(now,Math.round(k/1440));else{const t=new Date(+now+k*6e4);date=t;time=pad(t.getHours())+':'+pad(t.getMinutes())}});
+  // time
+  const set=(h,m,a)=>{h=n(h);m=n(m);if(h>23||m>59||(a&&(h>12||h<1)))return false;hr=h;mi=m;ap=(a||'').toLowerCase()};
+  const pre='(?:\\b(?:at|by|around|for|from'+(move?'|to':'')+') )',apx='(?:\\s*(am|pm)\\b)?';
+  if(!time)take(pre+'?\\b(?:(half)(?: past)|(quarter|five|ten|twenty|twenty five|\\d{1,2})(?: minutes)? (past|to)) '+H+'\\b'+apx+'(?! ?(?:minutes|hours|days))',m=>{
+      if(m[2]&&/^\d|^(five|ten|tw)/i.test(m[2])&&!/^(at|by|around|to|for)/i.test(m[0]))return false;
+      let h=n(m[4]),k=m[1]?30:/quarter/i.test(m[2])?15:/twenty five/i.test(m[2])?25:n(m[2]);if(h>12||h<1)return false;
+      if(/to/i.test(m[3]||'')){k=60-k;h=h==1?12:h-1}return set(String(h),String(k),m[5])})||
+    take(pre+'half '+H+'\\b'+apx,m=>set(m[1],'30',m[2]))||
+    take(pre+'?\\b'+H+'(?:[:. ]([0-5]\\d|ten|fifteen|twenty|thirty|forty[ -]five|forty|fifty))?\\s*(am|pm)\\b',m=>set(m[1],m[2],m[3]))||
+    take(pre+'?\\b([01]?\\d|2[0-3]):([0-5]\\d)\\b',m=>set(m[1],m[2]))||
+    take(pre+H+'[. ]([0-5]\\d|fifteen|thirty|forty[ -]five)\\b'+F,m=>set(m[1],m[2]))||
+    take(pre+'?\\b(?:12 )?(?:noon|midday)\\b',()=>{hr=12;ap='pm'})||
+    take(pre+'?\\b(?:12 )?midnight\\b',()=>{time='23:59'})||
+    take(pre+'?\\b'+H+" o'?clock\\b",m=>set(m[1]))||
+    take(pre+H+'\\b'+F,m=>set(m[1]));
+  // date
+  if(!date)take('\\b(?:the )?day after tomorrow\\b'+P,m=>{date=plus(now,2);part=m[1]||part})||
+    take('\\b(?:by |for |to )?(tomorrow|today)\\b'+P,m=>{date=plus(now,/tom/i.test(m[1])?1:0);part=m[2]||part})||
+    take('\\btonight\\b',()=>{date=now;part='night'})||
+    take('\\b(?:on |by |for |to )?(?:the )?(\\d{1,2})(?:st|nd|rd|th)?(?: of)? '+M+'\\b(?: (20\\d\\d))?'+P,m=>{part=m[4]||part;return md(m[1],MON.indexOf(m[2].slice(0,3).toLowerCase()),m[3])})||
+    take('\\b(?:on |by |for |to )?'+M+' (?:the )?(\\d{1,2})(?:st|nd|rd|th)?\\b(?: (20\\d\\d))?'+P,m=>{part=m[4]||part;return md(m[2],MON.indexOf(m[1].slice(0,3).toLowerCase()),m[3])})||
+    take('\\b(?:on |by )?(\\d{1,2})/(\\d{1,2})(?:/(\\d{2,4}))?\\b',m=>+m[2]<13&&+m[2]>0?md(m[1],m[2]-1,m[3]):false)||
+    take('\\b(?:on |by |for |to )?(?:(this|next|coming) )?('+D+")\\b(?!'s)"+P,m=>{date=dow(m[2],/next/i.test(m[1]||''));part=m[3]||part})||
+    take('\\b(?:on |by |to )?the (\\d{1,2})(?:st|nd|rd|th)\\b'+F,m=>{let r=new Date(now.getFullYear(),now.getMonth(),+m[1]);if(r<plus(now,0))r=new Date(now.getFullYear(),now.getMonth()+1,+m[1]);if(r.getDate()!=+m[1])return false;date=r})||
+    take('\\b(?:to )?next week\\b',()=>{date=plus(now,(8-now.getDay())%7||7)})||
+    take('\\b(?:at |over )?(?:the|this) weekend\\b',()=>{date=plus(now,(6-now.getDay()+7)%7)});
+  take('\\b(?:in the|this|at) (morning|afternoon|evening|night)\\b',m=>{if(/^this/i.test(m[0])&&!date)date=now;part=m[1]});
+  part=part.toLowerCase();
+  if(hr!=null){
+    if(ap)hr=hr%12+(ap=='pm'?12:0);
+    else if(hr<13&&hr>0){
+      if(part=='night'&&hr==12){hr=23;mi=59}else if(/after|even|night/.test(part)){if(hr<12&&!(part=='night'&&hr<6))hr+=12}
+      else if(part!='morning'){if(hr<7)hr+=12;else if(hr<12&&(!date||ymd(date)==ymd(now))&&hr*60+mi<=now.getHours()*60+now.getMinutes())hr+=12}
+    }
+    time=pad(hr)+':'+pad(mi);
+  }else if(!time&&part)time={morning:'09:00',afternoon:'14:00',evening:'18:00',night:'20:00'}[part];
+  const said=!!(date||time||repeat);
+  if(!move){
+    if(!date&&(time||repeat))date=time&&at(ymd(now),time)<=now?plus(now,1):now;
+    if(repeat=='weekly'&&time&&at(ymd(date),time)<=now)date=plus(date,7);
+    if(repeat=='weekdays')while([0,6].includes(date.getDay()))date=plus(date,1);
+  }
+  let t=s,o;
+  if(!keep)do{o=t;t=t.replace(/^[\s,.;]+|[\s,.;]+$/g,'').replace(/^(?:hey|ok|okay|please|can you|could you|i need to|i have to|i've got to|i must|remind me(?: to| about| that)?|remember to|don't (?:let me )?forget(?: to)?|(?:add|create|make|set)(?: me)?(?: a| an)?(?: new)? (?:task|reminder)(?: to| for)?|add|schedule(?: an?)?|to|and|then|that)(?:\s+|$)/i,'').replace(/(?:^|\s+)(?:at|on|by|for|in|to|and|from|the|please)$/i,'')}while(o!=t);
+  return{title:t&&t[0].toUpperCase()+t.slice(1),date:date?ymd(date):null,time,repeat,shift,said};
+}
+const split=x=>x.split(/\s*(?:;|,?\s+and then\s+|,?\s+then\s+|,?\s+and also\s+|,?\s+also\s+|,?\s+and (?=remind me|add )|\.\s+(?=[A-Za-z]))\s*/i).filter(Boolean);
+const STOP=new Set('the a an to my for of with and task reminder at on in as is that it'.split(' '));
+const words=x=>flat(x).replace(/[^\p{L}\p{M}\p{N} ]/gu,' ').split(/\s+/).map(w=>w.replace(/^(?:[وبفك]?ال|لل)(?=..)/,'')).filter(w=>w&&!STOP.has(w));
+const near=(x,y)=>{let i=0;while(i<x.length&&x[i]==y[i])i++;return i>3&&i>=Math.min(x.length,y.length)*.75};
+function find(q,list,last,skip=new Set){
+  const w=words(q).filter(x=>!skip.has(x));if(!w.length||/^(it|that|this|last one|the last one)$/i.test(q.trim()))return list.find(t=>t.id==last)||null;
+  let best=null,b=0;for(const t of list){const h=words(t.title),k=w.filter(x=>h.some(y=>y==x||near(x,y))).length/w.length;if(k>b){b=k;best=t}}
+  return b>=.6?best:null;
+}
+function advance(t,floor){let d=at(t.date);const s=d.getDate();const step=()=>{
+  if(t.repeat=='monthly'){const m=new Date(d.getFullYear(),d.getMonth()+2,0);d=new Date(m.getFullYear(),m.getMonth(),Math.min(s,m.getDate()))}
+  else d=plus(d,t.repeat=='weekly'?7:1);
+  if(t.repeat=='weekdays')while([0,6].includes(d.getDay()))d=plus(d,1)};
+  const today=floor||ymd(new Date());do step();while(ymd(d)<today);return ymd(d)}
+
+const UK='tap listen kb add none late nodate doneH saved moved deleted done undone ask nf nc read nothing undo type more task date time repeat never daily weekdays weekly monthly save del close gcal cal copy copied voice sayit alert today tomorrow yesterday store sound'.split(' ');
+const ui=(a,ex)=>{const o={ex};a.split('|').forEach((x,i)=>o[UK[i]]=x);return o};
+const LANG={
+en:{name:'English',loc:'en-GB',ui:ui("Tap and talk|Listening…|Tap the mic on your keyboard, talk, then press Add.|Add|No tasks yet|Overdue|No date|Done|Saved|Moved|Deleted|Done|Undone|When?|Not found|I did not catch that. Try again.|What's on today?|Nothing|Undo|Type instead|More|Task|Date|Time|Repeat|Never|Every day|Weekdays|Every week|Every month|Save|Delete|Close|Add to Google Calendar|Save to my calendar|Copy my list|Copied|Speak replies|Try saying|Alert before|Today|Tomorrow|Yesterday|Tasks stay on this device. Clearing browser data removes them. Your browser may send mic audio to its speech service.|Alerts sound only while this page is open. For alerts on a locked phone, save tasks to your calendar.",['Call the plumber tomorrow at 3','Move the plumber to 5pm','Plumber is done'])},
+ur:{name:'اردو',loc:'ur-PK',rtl:1,num:{'ایک':1,'دو':2,'تین':3,'چار':4,'پانچ':5,'چھے':6,'چھ':6,'سات':7,'آٹھ':8,'نو':9,'دس':10,'گیارہ':11,'بارہ':12,'پندرہ':15,'بیس':20,'تیس':30,ek:1,do:2,teen:3,chaar:4,char:4,paanch:5,panch:5,chhe:6,chay:6,saat:7,aath:8,nau:9,das:10,gyarah:11,barah:12,pandrah:15,bees:20,tees:30},
+ days:['اتوار|itwaar|itwar','پیر|سوموار|peer|pir','منگل|mangal','بدھ|budh','جمعرات|jumeraat|jumerat','جمعہ|جمعے|juma|jumma','ہفتے کے دن|ہفتے کو|ہفتہ کو|سنیچر|hafte ko'],dpost:'کے دن کو|کے دن|کو|تک|ke din|ko|tak',next:'(?:اگلے|agle) @',every:'(?:ہر|har) @',
+ daily:'روزانہ|ہر روز|ہر دن|har roz|har din|rozana',weekly:'ہر ہفتے|har hafte',monthly:'ہر مہینے|ہر ماہ|har mahine',
+ today:'آج|aaj|aj',tom:'کل|kal',aft:'پرسوں|parson',tonight:'آج رات(?: کو)?|aaj raat(?: ko)?',morning:'صبح|subah',afternoon:'دوپہر(?: کو)?|dopahar|dopeher',evening:'شام(?: کو)?|shaam|sham',night:'رات(?: کو)?|raat',nextweek:'اگلے ہفتے|agle hafte',
+ months:'جنوری فروری مارچ اپریل مئی جون جولائی اگست ستمبر اکتوبر نومبر دسمبر',mpost:'کو|تک|ko|tak',
+ unit:['منٹ|minute|minutes|minat','گھنٹے|گھنٹہ|گھنٹوں|ghante|ghanta','دن|دنوں|din','ہفتے|ہفتہ|ہفتوں|hafte'],post:'میں|کے بعد|بعد|mein|ke baad|baad',extra:[['(?:آدھے گھنٹے|aadhe ghante) (?:میں|کے بعد|بعد|mein|ke baad|baad)','in 30 minutes']],
+ times:[['(?:ساڑھے|sarhe|saadhe) # (?:بجے|baje)',30],['(?:سوا|sawa) # (?:بجے|baje)',15],['(?:پونے|paune) # (?:بجے|baje)',-15],['(?:ڈیڑھ|dedh) (?:بجے|baje)','1:30'],['(?:ڈھائی|dhai) (?:بجے|baje)','2:30'],['# بج کر % منٹ','%'],['#:%(?: (?:بجے|baje))?','%'],['# (?:بجے|baje)',0]],tpost:'پر|تک|کو|par|tak|ko',
+ lead:'کو|ko|مجھے|براہ کرم|یاد دلانا کہ|mujhe',trail:'یاد دلا دیں|یاد دلا دو|یاد دلائیں|یاد دلانا|یاد کرانا|yaad dilana|yaad dila do|کو|ko|کے لیے',
+ cdone:'ہو گیا ہے|ہو گیا|ہوگیا|ہو گئی|مکمل|کر لیا|ختم|ho gaya|hogaya|ho gayi|kar liya',cdel:'حذف کریں|حذف کرو|حذف کر دیں|ڈیلیٹ کریں|ڈیلیٹ کرو|ہٹا دیں|ہٹا دو|مٹا دیں|delete karo|hata do',cmove:'تبدیل کریں|تبدیل کرو|بدل دیں|بدل دو|منتقل کریں|badal do|change karo',cask:'کیا کیا ہے|کیا ہے|کیا کرنا ہے|کیا کام ہیں|کیا کام ہے|بتاؤ|بتائیں|kya hai|kya karna hai|batao',cundo:'واپس کریں|واپس کرو|واپس|undo|wapas karo',stop:'کو کا کی کے پر میں ko ka ki ke par',it:'اسے|یہ|ise',and:'اور پھر|پھر',
+ ui:ui('دبائیں اور بولیں|سن رہا ہے…|اپنے کی بورڈ کا مائیک دبائیں، بولیں، پھر شامل کریں دبائیں۔|شامل کریں|ابھی کوئی کام نہیں|وقت گزر گیا|بغیر تاریخ|مکمل|محفوظ|تبدیل|حذف|مکمل|واپس ہو گیا|کب؟|نہیں ملا|سمجھ نہیں آیا۔ دوبارہ کوشش کریں۔|آج کیا ہے؟|کچھ نہیں|واپس کریں|لکھ کر بتائیں|مزید|کام|تاریخ|وقت|دہرائیں|کبھی نہیں|ہر روز|پیر سے جمعہ|ہر ہفتے|ہر مہینے|محفوظ کریں|حذف کریں|بند کریں|گوگل کیلنڈر میں ڈالیں|میرے کیلنڈر میں محفوظ کریں|فہرست کاپی کریں|کاپی ہو گئی|جواب بول کر دیں|یوں کہیں|پہلے یاد دلائیں|آج|کل|گزشتہ کل|کام اسی فون پر رہتے ہیں۔ براؤزر کا ڈیٹا صاف کرنے سے مٹ جائیں گے۔ براؤزر آپ کی آواز اپنی اسپیچ سروس کو بھیج سکتا ہے۔|الرٹ صرف اس وقت بجتا ہے جب یہ صفحہ کھلا ہو۔ لاک فون پر الرٹ کے لیے کام اپنے کیلنڈر میں محفوظ کریں۔',['کل 3 بجے پلمبر کو فون کرنا','پلمبر کو 5 بجے تبدیل کریں','پلمبر ہو گیا'])},
+pa:{name:'ਪੰਜਾਬੀ',loc:'pa-IN',sr:'pa-Guru-IN',num:{'ਇੱਕ':1,'ਇਕ':1,'ਦੋ':2,'ਤਿੰਨ':3,'ਚਾਰ':4,'ਪੰਜ':5,'ਛੇ':6,'ਸੱਤ':7,'ਅੱਠ':8,'ਨੌਂ':9,'ਨੌ':9,'ਦਸ':10,'ਦੱਸ':10,'ਗਿਆਰਾਂ':11,'ਬਾਰਾਂ':12,'ਪੰਦਰਾਂ':15,'ਵੀਹ':20,'ਤੀਹ':30},
+ days:['ਐਤਵਾਰ','ਸੋਮਵਾਰ','ਮੰਗਲਵਾਰ','ਬੁੱਧਵਾਰ','ਵੀਰਵਾਰ','ਸ਼ੁੱਕਰਵਾਰ','ਸ਼ਨੀਵਾਰ|ਸ਼ਨਿੱਚਰਵਾਰ'],dpost:'ਨੂੰ|ਤੱਕ',next:'ਅਗਲੇ @',every:'ਹਰ @',daily:'ਹਰ ਰੋਜ਼|ਹਰ ਦਿਨ|ਰੋਜ਼ਾਨਾ',weekly:'ਹਰ ਹਫ਼ਤੇ|ਹਰ ਹਫਤੇ',monthly:'ਹਰ ਮਹੀਨੇ',
+ today:'ਅੱਜ',tom:'ਕੱਲ੍ਹ|ਕੱਲ|ਭਲਕੇ',aft:'ਪਰਸੋਂ',tonight:'ਅੱਜ ਰਾਤ(?: ਨੂੰ)?',morning:'ਸਵੇਰੇ|ਸਵੇਰ',afternoon:'ਦੁਪਹਿਰੇ|ਦੁਪਹਿਰ(?: ਨੂੰ)?',evening:'ਸ਼ਾਮ(?: ਨੂੰ)?',night:'ਰਾਤ(?: ਨੂੰ)?',nextweek:'ਅਗਲੇ ਹਫ਼ਤੇ|ਅਗਲੇ ਹਫਤੇ',
+ months:'ਜਨਵਰੀ ਫ਼ਰਵਰੀ|ਫਰਵਰੀ ਮਾਰਚ ਅਪ੍ਰੈਲ ਮਈ ਜੂਨ ਜੁਲਾਈ ਅਗਸਤ ਸਤੰਬਰ ਅਕਤੂਬਰ ਨਵੰਬਰ ਦਸੰਬਰ',mpost:'ਨੂੰ|ਤੱਕ',unit:['ਮਿੰਟਾਂ|ਮਿੰਟ','ਘੰਟਿਆਂ|ਘੰਟੇ|ਘੰਟਾ','ਦਿਨਾਂ|ਦਿਨ','ਹਫ਼ਤਿਆਂ|ਹਫ਼ਤੇ|ਹਫਤੇ'],post:'ਵਿੱਚ|ਵਿਚ|ਤੋਂ ਬਾਅਦ|ਬਾਅਦ',extra:[['ਅੱਧੇ ਘੰਟੇ (?:ਵਿੱਚ|ਵਿਚ|ਬਾਅਦ)','in 30 minutes']],
+ times:[['ਸਾਢੇ # ਵਜੇ',30],['ਸਵਾ # ਵਜੇ',15],['ਪੌਣੇ # ਵਜੇ',-15],['ਡੇਢ ਵਜੇ','1:30'],['ਢਾਈ ਵਜੇ','2:30'],['#:%(?: ਵਜੇ)?','%'],['# ਵਜੇ',0]],tpost:'ਤੱਕ|ਤੇ|ਨੂੰ',
+ lead:'ਮੈਨੂੰ',trail:'ਯਾਦ ਕਰਵਾਓ|ਯਾਦ ਕਰਵਾਉਣਾ|ਯਾਦ ਕਰਾਉਣਾ|ਨੂੰ',cdone:'ਹੋ ਗਿਆ ਹੈ|ਹੋ ਗਿਆ|ਹੋ ਗਈ|ਕਰ ਲਿਆ|ਪੂਰਾ',cdel:'ਮਿਟਾ ਦਿਓ|ਮਿਟਾਓ|ਹਟਾ ਦਿਓ|ਹਟਾਓ|ਡਿਲੀਟ ਕਰੋ',cmove:'ਬਦਲ ਦਿਓ|ਬਦਲੋ',cask:'ਕੀ ਕਰਨਾ ਹੈ|ਕੀ ਹੈ|ਦੱਸੋ',cundo:'ਵਾਪਸ ਕਰੋ|ਵਾਪਸ',stop:'ਨੂੰ ਦਾ ਦੀ ਦੇ ਤੇ',it:'ਇਸਨੂੰ|ਇਹ',and:'ਅਤੇ ਫਿਰ|ਫਿਰ',
+ ui:ui('ਦਬਾਓ ਅਤੇ ਬੋਲੋ|ਸੁਣ ਰਿਹਾ ਹੈ…|ਆਪਣੇ ਕੀਬੋਰਡ ਦਾ ਮਾਈਕ ਦਬਾਓ, ਬੋਲੋ, ਫਿਰ ਜੋੜੋ ਦਬਾਓ।|ਜੋੜੋ|ਅਜੇ ਕੋਈ ਕੰਮ ਨਹੀਂ|ਸਮਾਂ ਲੰਘ ਗਿਆ|ਬਿਨਾਂ ਤਾਰੀਖ|ਪੂਰੇ ਹੋਏ|ਸੰਭਾਲਿਆ|ਬਦਲਿਆ|ਮਿਟਾਇਆ|ਪੂਰਾ|ਵਾਪਸ ਹੋ ਗਿਆ|ਕਦੋਂ?|ਨਹੀਂ ਮਿਲਿਆ|ਸਮਝ ਨਹੀਂ ਆਇਆ। ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।|ਅੱਜ ਕੀ ਹੈ?|ਕੁਝ ਨਹੀਂ|ਵਾਪਸ ਕਰੋ|ਲਿਖ ਕੇ ਦੱਸੋ|ਹੋਰ|ਕੰਮ|ਤਾਰੀਖ|ਸਮਾਂ|ਦੁਹਰਾਓ|ਕਦੇ ਨਹੀਂ|ਹਰ ਰੋਜ਼|ਸੋਮਵਾਰ ਤੋਂ ਸ਼ੁੱਕਰਵਾਰ|ਹਰ ਹਫ਼ਤੇ|ਹਰ ਮਹੀਨੇ|ਸੰਭਾਲੋ|ਮਿਟਾਓ|ਬੰਦ ਕਰੋ|Google Calendar ਵਿੱਚ ਜੋੜੋ|ਮੇਰੇ ਕੈਲੰਡਰ ਵਿੱਚ ਸੰਭਾਲੋ|ਸੂਚੀ ਕਾਪੀ ਕਰੋ|ਕਾਪੀ ਹੋ ਗਈ|ਜਵਾਬ ਬੋਲ ਕੇ ਦਿਓ|ਇਸ ਤਰ੍ਹਾਂ ਕਹੋ|ਪਹਿਲਾਂ ਯਾਦ ਕਰਵਾਓ|ਅੱਜ|ਕੱਲ੍ਹ|ਬੀਤਿਆ ਕੱਲ੍ਹ|ਕੰਮ ਇਸੇ ਫ਼ੋਨ ਤੇ ਰਹਿੰਦੇ ਹਨ। ਬ੍ਰਾਊਜ਼ਰ ਦਾ ਡਾਟਾ ਸਾਫ਼ ਕਰਨ ਨਾਲ ਮਿਟ ਜਾਣਗੇ। ਬ੍ਰਾਊਜ਼ਰ ਤੁਹਾਡੀ ਆਵਾਜ਼ ਆਪਣੀ ਸਪੀਚ ਸੇਵਾ ਨੂੰ ਭੇਜ ਸਕਦਾ ਹੈ।|ਅਲਰਟ ਸਿਰਫ਼ ਉਦੋਂ ਵੱਜਦਾ ਹੈ ਜਦੋਂ ਇਹ ਪੰਨਾ ਖੁੱਲ੍ਹਾ ਹੋਵੇ। ਲਾਕ ਫ਼ੋਨ ਤੇ ਅਲਰਟ ਲਈ ਕੰਮ ਆਪਣੇ ਕੈਲੰਡਰ ਵਿੱਚ ਸੰਭਾਲੋ।',['ਕੱਲ੍ਹ 3 ਵਜੇ ਪਲੰਬਰ ਨੂੰ ਫ਼ੋਨ ਕਰਨਾ','ਪਲੰਬਰ ਨੂੰ 5 ਵਜੇ ਬਦਲੋ','ਪਲੰਬਰ ਹੋ ਗਿਆ'])},
+ar:{name:'العربية',loc:'ar',sr:'ar-SA',rtl:1,num:{'الحادية عشرة':11,'الثانية عشرة':12,'الواحدة':1,'الثانية':2,'الثالثة':3,'الرابعة':4,'الخامسة':5,'السادسة':6,'السابعة':7,'الثامنة':8,'التاسعة':9,'العاشرة':10,'واحدة':1,'واحد':1,'اثنين':2,'ثلاثة':3,'ثلاث':3,'اربعة':4,'اربع':4,'خمسة':5,'خمس':5,'ستة':6,'ست':6,'سبعة':7,'سبع':7,'ثمانية':8,'تسعة':9,'عشرة':10,'عشر':10,'عشرين':20,'ثلاثين':30},
+ days:['الاحد','الاثنين','الثلاثاء','الاربعاء','الخميس','الجمعة','السبت'],dpre:'في يوم|الى يوم|يوم|الى',next:'(?:يوم )?@ (?:القادم|القادمة|المقبل|المقبلة|الجاي)',every:'كل (?:يوم )?@',daily:'كل يوم|يوميا',weekdays:'ايام العمل',weekly:'كل اسبوع|اسبوعيا',monthly:'كل شهر|شهريا',
+ today:'اليوم',tom:'(?:الى )?(?:غدا|الغد|غد|بكرة)',aft:'بعد غد|بعد بكرة',tonight:'الليلة',morning:'صباحا|في الصباح|الصبح|صباح',afternoon:'ظهرا|بعد الظهر|عصرا|العصر',evening:'مساء|في المساء',night:'ليلا|في الليل',nextweek:'الاسبوع القادم|الاسبوع المقبل',
+ months:'يناير فبراير مارس ابريل مايو يونيو يوليو اغسطس سبتمبر اكتوبر نوفمبر ديسمبر',mpre:'في يوم|يوم|في',unit:['دقيقة|دقائق','ساعة|ساعات','يوم|ايام|يوما','اسبوع|اسابيع'],pre:'بعد|خلال',extra:[['بعد نصف ساعة','in 30 minutes'],['بعد ربع ساعة','in 15 minutes'],['بعد دقيقتين','in 2 minutes'],['بعد ساعتين','in 2 hours'],['بعد يومين','in 2 days'],['بعد اسبوعين','in 2 weeks']],
+ times:[['(?:(?:في |الى |على )?الساعة )?# (?:والنصف|ونصف)',30],['(?:(?:في |الى |على )?الساعة )?# (?:والربع|وربع)',15],['(?:(?:في |الى |على )?الساعة )?# الا (?:الربع|ربع)',-15],['(?:(?:في |الى |على )?الساعة )?#:%','%'],['(?:في |الى |على )?الساعة #',0]],
+ lead:'ذكرني ان|ذكرني|اريد ان|يجب ان|لازم|اضف|من فضلك|ان',trail:'من فضلك|في|الى',cdone:'تم|انتهيت من|انتهى|خلصت|انجزت',cdel:'احذف|امسح',cmove:'انقل|غير|اجل',cask:'ماذا لدي|ما لدي|ماذا عندي|ما عندي|شو عندي|ايش عندي|اقرا|ما هي مهامي',cundo:'تراجع',stop:'الى على في من',it:'ها|هذا|هذه',and:'وبعدها|ثم',
+ ui:ui('اضغط وتكلم|أستمع…|اضغط على ميكروفون لوحة المفاتيح، تكلم، ثم اضغط إضافة.|إضافة|لا توجد مهام بعد|متأخرة|بدون تاريخ|مكتملة|تم الحفظ|تم النقل|تم الحذف|تم|تم التراجع|متى؟|غير موجودة|لم أفهم. حاول مرة أخرى.|ماذا لدي اليوم؟|لا شيء|تراجع|اكتب بدلاً من ذلك|المزيد|المهمة|التاريخ|الوقت|تكرار|أبداً|كل يوم|من الاثنين إلى الجمعة|كل أسبوع|كل شهر|حفظ|حذف|إغلاق|أضف إلى تقويم Google|احفظ في تقويمي|انسخ قائمتي|تم النسخ|الرد بالصوت|جرّب أن تقول|التنبيه قبل|اليوم|غداً|أمس|تبقى المهام على هذا الجهاز، ومسح بيانات المتصفح يحذفها. قد يرسل المتصفح صوتك إلى خدمة التعرف على الكلام.|يعمل التنبيه فقط عندما تكون هذه الصفحة مفتوحة. للتنبيه والهاتف مقفل، احفظ المهام في تقويمك.',['اتصل بالسباك غدا الساعة 3','انقل السباك إلى الساعة 5','تم السباك'])},
+bn:{name:'বাংলা',loc:'bn-BD',num:{'এক':1,'দুই':2,'তিন':3,'চার':4,'পাঁচ':5,'ছয়':6,'সাত':7,'আট':8,'নয়':9,'দশ':10,'এগারো':11,'এগারোটা':11,'বারো':12,'পনেরো':15,'বিশ':20,'কুড়ি':20,'ত্রিশ':30},
+ days:['রবিবার|রোববার','সোমবার','মঙ্গলবার','বুধবার','বৃহস্পতিবার','শুক্রবার','শনিবার'].map(x=>x.split('|').map(y=>y+'(?:ে)?').join('|')),next:'(?:আগামী|পরের) @',every:'(?:প্রতি|প্রত্যেক) @',daily:'প্রতিদিন|প্রত্যেক দিন|রোজ',weekly:'প্রতি সপ্তাহে',monthly:'প্রতি মাসে',
+ today:'আজকে|আজ',tom:'আগামীকাল|আগামী কাল|কালকে|কাল',aft:'পরশুদিন|পরশু',tonight:'আজ রাতে|আজকে রাতে|আজ রাত',morning:'সকালে|সকাল',afternoon:'দুপুরে|দুপুর|বিকেলে|বিকালে|বিকেল|বিকাল',evening:'সন্ধ্যায়|সন্ধ্যা',night:'রাতে|রাত',nextweek:'আগামী সপ্তাহে|পরের সপ্তাহে',
+ months:'জানুয়ারি ফেব্রুয়ারি মার্চ এপ্রিল মে জুন জুলাই আগস্ট সেপ্টেম্বর অক্টোবর নভেম্বর ডিসেম্বর',unit:['মিনিটের|মিনিট','ঘণ্টার|ঘন্টার|ঘণ্টা|ঘন্টা','দিনের|দিন','সপ্তাহের|সপ্তাহ'],post:'পরে|পর|মধ্যে',extra:[['(?:আধা|আধ) (?:ঘণ্টা|ঘন্টা) (?:পরে|পর)','in 30 minutes']],
+ times:[['সাড়ে # ?(?:টায়|টা)',30],['সোয়া # ?(?:টায়|টা)',15],['পৌনে # ?(?:টায়|টা)',-15],['দেড়টা(?:য়)?','1:30'],['আড়াইটা(?:য়)?','2:30'],['#:%(?: ?(?:টায়|টা))?','%'],['# ?(?:টায়|টার সময়|টার মধ্যে)',0]],
+ lead:'আমাকে',trail:'মনে করিয়ে দাও|মনে করিয়ে দিও|মনে করিয়ে দেবেন',cdone:'হয়ে গেছে|শেষ|সম্পন্ন',cdel:'মুছে দাও|মুছে ফেলো|মুছে দিন|মুছুন|বাদ দাও|ডিলিট করো',cmove:'পরিবর্তন করো|পরিবর্তন করুন|বদলাও|বদলে দাও|সরাও',cask:'কী কাজ আছে|কি কাজ আছে|কী আছে|কি আছে|বলো',cundo:'ফিরিয়ে নাও|ফিরিয়ে আনো',stop:'কে এর',it:'এটা|এটি',and:'তারপর',
+ ui:ui('চাপুন এবং বলুন|শুনছি…|কিবোর্ডের মাইক চাপুন, বলুন, তারপর যোগ করুন চাপুন।|যোগ করুন|এখনো কোনো কাজ নেই|সময় পার হয়েছে|তারিখ নেই|সম্পন্ন|সংরক্ষিত|বদলানো হয়েছে|মুছে ফেলা হয়েছে|সম্পন্ন|ফিরিয়ে আনা হয়েছে|কখন?|পাওয়া যায়নি|বুঝতে পারিনি। আবার চেষ্টা করুন।|আজ কী আছে?|কিছু নেই|ফিরিয়ে আনুন|লিখে জানান|আরও|কাজ|তারিখ|সময়|পুনরাবৃত্তি|কখনো না|প্রতিদিন|সোম থেকে শুক্র|প্রতি সপ্তাহে|প্রতি মাসে|সংরক্ষণ করুন|মুছুন|বন্ধ করুন|Google Calendar-এ যোগ করুন|আমার ক্যালেন্ডারে রাখুন|তালিকা কপি করুন|কপি হয়েছে|উত্তর শোনান|এভাবে বলুন|আগে মনে করান|আজ|আগামীকাল|গতকাল|কাজগুলো এই ফোনেই থাকে। ব্রাউজারের ডেটা মুছলে এগুলোও মুছে যাবে। ব্রাউজার আপনার কথা তার স্পিচ সার্ভিসে পাঠাতে পারে।|এই পেজ খোলা থাকলেই শুধু অ্যালার্ট বাজে। ফোন লক থাকলে অ্যালার্ট পেতে কাজগুলো ক্যালেন্ডারে রাখুন।',['আগামীকাল ৩টায় প্লাম্বারকে ফোন করা','প্লাম্বার ৫টায় বদলাও','প্লাম্বার হয়ে গেছে'])},
+pl:{name:'Polski',loc:'pl-PL',num:{pierwszej:1,pierwsza:1,drugiej:2,druga:2,dwie:2,dwa:2,trzeciej:3,trzecia:3,trzy:3,czwartej:4,czwarta:4,cztery:4,piatej:5,piata:5,piec:5,szostej:6,szosta:6,szesc:6,siodmej:7,siodma:7,osmej:8,osma:8,dziewiatej:9,dziewiata:9,dziesiatej:10,dziesiata:10,dziesiec:10,jedenastej:11,jedenasta:11,dwunastej:12,dwunasta:12,trzynastej:13,czternastej:14,pietnastej:15,szesnastej:16,siedemnastej:17,osiemnastej:18,dziewietnastej:19,dwudziestej:20,pietnascie:15,dwadziescia:20,trzydziesci:30},
+ days:['niedziel(?:a|e|i)','poniedzial(?:ek|ku)','wtor(?:ek|ku)','srod(?:a|e|y)','czwart(?:ek|ku)','piat(?:ek|ku)','sobot(?:a|e|y)'],dpre:'we|w|na|do',next:'(?:we |w |na )?(?:przyszl|nastepn)(?:y|a) @',every:'(?:we |w )?kazd(?:y|a) @|co @',daily:'codziennie|kazdego dnia',weekdays:'w dni robocze',weekly:'co tydzien',monthly:'co miesiac',
+ today:'dzisiaj|dzis',tom:'(?:na )?jutro',aft:'pojutrze',tonight:'dzis wieczorem|dzisiaj wieczorem',morning:'rano',afternoon:'po poludniu',evening:'wieczorem',night:'w nocy',noon:'w poludnie',nextweek:'w przyszlym tygodniu',
+ months:'stycznia lutego marca kwietnia maja czerwca lipca sierpnia wrzesnia pazdziernika listopada grudnia',mpre:'do|na',unit:['minut(?:y|e|a)?','godzin(?:y|e|a)?','dni|dzien','tydzien|tygodnie|tygodni'],pre:'za',extra:[['za pol godziny','in 30 minutes']],
+ times:[['(?:o )?wpol do #',-30],['kwadrans po #',15],['za kwadrans #',-15],['(?:o |na |do )?(?:godzinie |godzine |godziny )?#:%','%'],['(?:o |na |do )(?:godzinie |godzine |godziny )?# %','%'],['o (?:godzinie )?#|(?:na|do) (?:godzine|godziny) #',0]],mtimes:[['na #',0]],
+ lead:'przypomnij mi zeby|przypomnij mi aby|przypomnij mi o|przypomnij mi|musze|dodaj|trzeba|prosze|zeby',trail:'prosze|na|o|w|do',cdone:'zrobione|zrobiony|zrobiona|gotowe|gotowy|zrobilem|zrobilam|skonczylem|skonczylam',cdel:'usun|skasuj',cmove:'przesun|przeloz|zmien',cask:'co mam|co jest|przeczytaj|pokaz|jakie mam',cundo:'cofnij',stop:'na w o do jest jako',it:'to',and:'a potem|i potem|potem',
+ ui:ui('Dotknij i mów|Słucham…|Dotknij mikrofonu na klawiaturze, powiedz zadanie i naciśnij Dodaj.|Dodaj|Brak zadań|Zaległe|Bez daty|Zrobione|Zapisano|Przeniesiono|Usunięto|Zrobione|Cofnięto|Kiedy?|Nie znaleziono|Nie zrozumiałem. Spróbuj ponownie.|Co mam dzisiaj?|Nic|Cofnij|Wpisz tekst|Więcej|Zadanie|Data|Godzina|Powtarzaj|Nigdy|Codziennie|Od poniedziałku do piątku|Co tydzień|Co miesiąc|Zapisz|Usuń|Zamknij|Dodaj do Kalendarza Google|Zapisz w moim kalendarzu|Kopiuj listę|Skopiowano|Czytaj odpowiedzi|Powiedz na przykład|Alert wcześniej|Dzisiaj|Jutro|Wczoraj|Zadania zostają na tym urządzeniu. Wyczyszczenie danych przeglądarki je usunie. Przeglądarka może wysyłać nagranie do swojej usługi rozpoznawania mowy.|Alerty działają tylko przy otwartej stronie. Aby dostać alert na zablokowanym telefonie, zapisz zadania w kalendarzu.',['Zadzwonić do hydraulika jutro o 15','Przesuń hydraulika na 17','Hydraulik zrobione'])},
+ro:{name:'Română',loc:'ro-RO',num:{unu:1,una:1,un:1,o:1,doua:2,doi:2,trei:3,patru:4,cinci:5,sase:6,sapte:7,opt:8,noua:9,zece:10,unsprezece:11,douasprezece:12,doisprezece:12,cincisprezece:15,douazeci:20,treizeci:30},
+ days:['duminica','luni','marti','miercuri','joi','vineri','sambata'],dpre:'pentru|pana|pe|de',next:'(?:pe )?@ viitoare',every:'(?:in )?fiecare @',daily:'(?:in )?fiecare zi|zilnic',weekdays:'in zilele lucratoare',weekly:'(?:in )?fiecare saptamana|saptamanal',monthly:'(?:in )?fiecare luna|lunar',
+ today:'astazi|azi',tom:'(?:pe )?maine',aft:'poimaine',tonight:'diseara',morning:'de dimineata|dimineata',afternoon:'dupa-amiaza|dupa amiaza|dupa-masa|dupa masa',evening:'seara',night:'noaptea',noon:'la pranz|la amiaza',nextweek:'saptamana viitoare',
+ months:'ianuarie februarie martie aprilie mai iunie iulie august septembrie octombrie noiembrie decembrie',mpre:'pana pe|pe',unit:['(?:de )?minute|minut','(?:de )?ore|ora','(?:de )?zile|zi','saptamani|saptamana'],pre:'peste|in',extra:[['peste (?:o )?jumatate de ora','in 30 minutes']],
+ times:[['(?:la )?(?:ora )?# si jumatate',30],['(?:la )?(?:ora )?# si (?:un )?sfert',15],['(?:la )?(?:ora )?# fara (?:un )?sfert',-15],['(?:la )?(?:ora )?#:%','%'],['(?:la )?(?:ora )?# si %','%'],['la (?:ora )?#|ora #',0]],
+ lead:'aminteste-mi sa|aminteste-mi|trebuie sa|adauga|te rog|sa',trail:'te rog|la|pe|in|de',cdone:'gata|terminat|am terminat|facut|am facut',cdel:'sterge|elimina',cmove:'muta|schimba|amana',cask:'ce am de facut|ce am|citeste|arata-mi',cundo:'inapoi|anuleaza',stop:'la pe in de cu este',it:'asta',and:'si apoi|apoi',
+ ui:ui('Atinge și vorbește|Ascult…|Atinge microfonul de pe tastatură, vorbește, apoi apasă Adaugă.|Adaugă|Nicio sarcină încă|Întârziate|Fără dată|Terminate|Salvat|Mutat|Șters|Gata|Anulat|Când?|Nu am găsit|Nu am înțeles. Încearcă din nou.|Ce am azi?|Nimic|Înapoi|Scrie în schimb|Mai mult|Sarcină|Data|Ora|Repetă|Niciodată|În fiecare zi|De luni până vineri|În fiecare săptămână|În fiecare lună|Salvează|Șterge|Închide|Adaugă în Google Calendar|Salvează în calendarul meu|Copiază lista|Copiat|Răspunde cu voce|Spune de exemplu|Alertă înainte cu|Azi|Mâine|Ieri|Sarcinile rămân pe acest dispozitiv. Ștergerea datelor browserului le elimină. Browserul poate trimite sunetul către serviciul său de recunoaștere vocală.|Alertele sună doar când pagina e deschisă. Pentru alerte cu telefonul blocat, salvează sarcinile în calendar.',['Sună instalatorul mâine la 3','Mută instalatorul la ora 5','Instalatorul gata'])},
+es:{name:'Español',loc:'es-ES',num:{una:1,un:1,dos:2,tres:3,cuatro:4,cinco:5,seis:6,siete:7,ocho:8,nueve:9,diez:10,once:11,doce:12,quince:15,veinte:20,treinta:30},
+ days:['domingo','lunes','martes','miercoles','jueves','viernes','sabado'],dpre:'para el|al|el|este',next:'(?:el |al )?proximo @|(?:el |al )?@ que viene',every:'cada @|todos los @s?',daily:'todos los dias|cada dia|diariamente',weekdays:'entre semana|de lunes a viernes',weekly:'cada semana|todas las semanas',monthly:'cada mes|todos los meses',
+ today:'(?:para )?hoy',tom:'(?:para |a )?manana',aft:'pasado manana',tonight:'esta noche',morning:'(?:por|de|en) la manana',afternoon:'(?:por|de|en) la tarde|esta tarde',night:'(?:por|de|en) la noche',noon:'(?:a|al) mediodia',nextweek:'la proxima semana|la semana que viene',
+ months:'enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre',mpre:'para el|el|al',mlink:'de',unit:['minutos?','horas?','dias?','semanas?'],pre:'en|dentro de',extra:[['(?:en|dentro de) media hora','in 30 minutes']],
+ times:[['a las? # y media',30],['a las? # y cuarto',15],['a las? # menos cuarto',-15],['(?:a las? )?#:%','%'],['a las? # y %','%'],['a las? #',0]],
+ lead:'recuerdame que|recuerdame|tengo que|necesito|hay que|anade|agrega|por favor',trail:'por favor|para|a|el|la|de|en',cdone:'hecho|hecha|terminado|terminada|completado|completada|listo|lista|ya hice',cdel:'borra|elimina|quita',cmove:'mueve|cambia|aplaza|retrasa|pospon',cask:'que tengo|que hay|leeme|dime|mis tareas',cundo:'deshacer|deshaz',stop:'el la los las a al para de como esta por',it:'lo|eso',and:'y luego|luego|y despues',
+ ui:ui('Toca y habla|Escuchando…|Toca el micrófono del teclado, habla y pulsa Añadir.|Añadir|Aún no hay tareas|Atrasadas|Sin fecha|Hechas|Guardado|Movido|Borrado|Hecho|Deshecho|¿Cuándo?|No encontrado|No te he entendido. Inténtalo de nuevo.|¿Qué tengo hoy?|Nada|Deshacer|Escribir|Más|Tarea|Fecha|Hora|Repetir|Nunca|Cada día|De lunes a viernes|Cada semana|Cada mes|Guardar|Borrar|Cerrar|Añadir a Google Calendar|Guardar en mi calendario|Copiar mi lista|Copiado|Responder con voz|Prueba a decir|Avisar antes|Hoy|Mañana|Ayer|Las tareas se quedan en este dispositivo. Borrar los datos del navegador las elimina. El navegador puede enviar el audio a su servicio de voz.|Los avisos suenan solo con esta página abierta. Para recibir avisos con el móvil bloqueado, guarda las tareas en tu calendario.',['Llamar al fontanero mañana a las 3','Mueve el fontanero a las 5','Fontanero hecho'])},
+fr:{name:'Français',loc:'fr-FR',num:{une:1,un:1,deux:2,trois:3,quatre:4,cinq:5,six:6,sept:7,huit:8,neuf:9,dix:10,onze:11,douze:12,quinze:15,vingt:20,trente:30},
+ days:['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'],dpre:'pour|le|ce|a',next:'(?:le |a )?@ prochain',every:'tous les @s?|chaque @',daily:'tous les jours|chaque jour',weekdays:'en semaine|du lundi au vendredi',weekly:'chaque semaine|toutes les semaines',monthly:'chaque mois|tous les mois',
+ today:"aujourd'hui",tom:'(?:a |pour )?demain',aft:'apres-demain|apres demain',tonight:'ce soir',morning:'le matin|du matin|matin',afternoon:"(?:de |dans )?l'apres-midi|cet apres-midi|apres-midi",evening:'le soir|du soir|soir',night:'la nuit',noon:'a midi',nextweek:'la semaine prochaine',
+ months:'janvier fevrier mars avril mai juin juillet aout septembre octobre novembre decembre',mpre:'pour le|le|au',unit:['minutes?','heures?','jours?','semaines?'],pre:"dans|d'ici",extra:[['dans une demi-heure|dans une demi heure','in 30 minutes'],['a minuit','midnight']],
+ times:[['(?:a |vers |pour )?# ?(?:heures?|h) et demie?',30],['(?:a |vers |pour )?# ?(?:heures?|h) et quart',15],['(?:a |vers |pour )?# ?(?:heures?|h) moins le quart',-15],['(?:a |vers |pour )?# ?(?:heures?|h) ?%','%'],['(?:a |vers |pour )?#:%','%'],['(?:a |vers |pour )# ?(?:heures?|h)',0]],
+ lead:"rappelle-moi de|rappelle-moi d'|rappelle moi de|rappelle-moi|je dois|il faut|ajoute|s'il te plait",trail:"s'il te plait|s'il vous plait|pour|a|le|la|de",cdone:'fait|faite|termine|terminee|fini|finie',cdel:'supprime|efface',cmove:'deplace|change|reporte|decale',cask:"qu'est-ce que j'ai|qu'est-ce qu'il y a|qu'ai-je|lis-moi|lis|montre-moi",cundo:'annuler|annule',stop:'le la les a au est de pour comme',it:'ca|cela',and:'et puis|puis|et ensuite|ensuite',
+ ui:ui("Touchez et parlez|J'écoute…|Touchez le micro du clavier, parlez, puis appuyez sur Ajouter.|Ajouter|Aucune tâche|En retard|Sans date|Terminées|Enregistré|Déplacé|Supprimé|Terminé|Annulé|Quand ?|Introuvable|Je n'ai pas compris. Réessayez.|Qu'est-ce que j'ai aujourd'hui ?|Rien|Annuler|Écrire|Plus|Tâche|Date|Heure|Répéter|Jamais|Chaque jour|Du lundi au vendredi|Chaque semaine|Chaque mois|Enregistrer|Supprimer|Fermer|Ajouter à Google Agenda|Enregistrer dans mon agenda|Copier ma liste|Copié|Répondre à voix haute|Dites par exemple|Alerte avant|Aujourd'hui|Demain|Hier|Les tâches restent sur cet appareil. Effacer les données du navigateur les supprime. Votre navigateur peut envoyer l'audio à son service vocal.|Les alertes ne sonnent que si cette page est ouverte. Pour une alerte téléphone verrouillé, enregistrez les tâches dans votre agenda.",['Appeler le plombier demain à 15h','Déplace le plombier à 17h','Plombier fait'])}
+};
+const XP={a:'aáàâăąä',c:'cćç',e:'eéèêëę',i:'iíîï',l:'lł',n:'nñń',o:'oóôö',s:'sśșş',t:'tțţ',u:'uúùûü',z:'zźż','ا':'اأإآ','ي':'يیى','ی':'یيى','ى':'ىيی','ة':'ةه','ک':'کك','ہ':'ہهة'};
+const flat=x=>x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ł/g,'l').replace(/[أإآ]/g,'ا').replace(/[يى]/g,'ی').replace(/ك/g,'ک').normalize('NFC');
+const EDGE='\\s,،.;؛؟?!¿¡"।';
+const cache={};
+function rx(L,p,end=''){const k=L.loc+p+end;if(cache[k])return cache[k];
+  const xp=x=>[...x.normalize('NFC')].map(c=>XP[c]?'['+XP[c]+']':c).join('');
+  const nums=Object.keys(L.num).sort((a,b)=>b.length-a.length).map(xp).join('|');
+  const s=xp(p).replace(/#/g,'(\\d{1,2}|'+nums+')').replace(/%/g,'(\\d{2}|'+nums+')');
+  return cache[k]=new RegExp('(^|['+EDGE+'])(?:'+s+')(?=$|['+EDGE+'])'+end,'gi')}
+const digits=x=>x.replace(/[٠-٩]/g,c=>c.charCodeAt()-0x660).replace(/[۰-۹]/g,c=>c.charCodeAt()-0x6f0).replace(/[০-৯]/g,c=>c.charCodeAt()-0x9e6).replace(/[੦-੯]/g,c=>c.charCodeAt()-0xa66);
+const tidy=x=>digits(x.normalize('NFC')).replace(/[\u064b-\u0652]/g,'').replace(/[’‘]/g,"'").replace(/\s+/g,' ').trim();
+// rewrite dates, times and repeats from language L into the English forms parse() reads; every other word is kept
+function toEn(text,L,move){
+  let s=tidy(text);const nm=x=>/^\d/.test(x)?+x:Object.entries(L.num).find(([k])=>flat(k)==flat(x))?.[1];
+  const sub=(p,f)=>{if(p)s=s.replace(rx(L,p),(m,b,...g)=>{const r=typeof f=='string'?f:f(...g.slice(0,-2));return r==null?m:b+' '+r+' '})};
+  const alt=x=>x.replace(/\|/g,'|');
+  const post=x=>x?'(?: (?:'+x+'))?':'',pre=x=>x?'(?:(?:'+x+') )?':'';
+  L.months.split(' ').forEach((m,i)=>sub(pre(L.mpre)+'# '+pre(L.mlink)+'(?:'+m+')'+post(L.mpost),d=>nm(d)+' '+MON[i]));
+  L.days.forEach((d,i)=>sub(L.every.replace(/@/g,'(?:'+alt(d).replace(/^ال/,'(?:ال)?')+')').replace(/^|$/g,'').replace(/^/,'(?:').replace(/$/,')')+post(L.dpost),'every '+DAY[i]));
+  for(const[k,v]of[['daily','every day'],['weekdays','every weekday'],['weekly','every week'],['monthly','every month'],['nextweek','next week']])sub(L[k],v);
+  for(const[p,v]of L.extra||[])sub(p,v);
+  const U=['minutes','hours','days','weeks'];
+  L.unit.forEach((u,i)=>{if(L.pre){sub('(?:'+L.pre+') # (?:'+u+')',n=>'in '+nm(n)+' '+U[i]);sub('(?:'+L.pre+') (?:'+u+')','in 1 '+U[i])}if(L.post)sub('# (?:'+u+') (?:'+L.post+')',n=>'in '+nm(n)+' '+U[i])});
+  for(const[p,k]of[...L.times,...(move&&L.mtimes||[])])sub('(?:'+p+')'+post(L.tpost),(...g)=>{g=g.filter(x=>x!=null);
+    if(typeof k=='string'&&k!='%')return'at@'+k;let h=nm(g[0]),m=k=='%'?nm(g[1]):k;if(h>23||m>59)return null;if(m<0){m+=60;h=h==1?12:h-1}return'at@'+h+':'+pad(m)});
+  s=s.replace(/at@/g,'at ');
+  if(move)L.unit.forEach((u,i)=>sub('# (?:'+u+')',n=>'by '+nm(n)+' '+U[i]));
+  sub(L.tonight,'tonight');sub(L.aft,'day after tomorrow');
+  for(const k of['afternoon','morning','evening','night'])sub(L[k],'in the '+k);
+  sub(L.noon,'at noon');sub(L.tom,'tomorrow');sub(L.today,'today');
+  L.days.forEach((d,i)=>{sub('(?:'+L.next.replace(/@/g,'(?:'+d+')')+')'+post(L.dpost),'next '+DAY[i]);sub(pre(L.dpre)+'(?:'+d+')'+post(L.dpost),DAY[i])});
+  return s.replace(/\s+/g,' ').trim();
+}
+const cut=(L,x)=>x.replace(new RegExp('^['+EDGE+']+|['+EDGE+']+$','g'),'');
+function parseIn(text,code,now=new Date(),move=false){
+  if(code=='en')return parse(text,now,move);
+  const L=LANG[code],p=parse(toEn(text,L,move),now,move,true);let t=p.title,o;
+  do{o=t;t=cut(L,t);for(const[k,re]of[['lead','^'],['trail','$']]){const r=rx(L,'(?:'+L[k]+')',re=='$'?'$':'');r.lastIndex=0;const m=r.exec(t);if(m&&(re=='$'||m.index==0&&!m[1]))t=t.slice(0,m.index)+t.slice(m.index+m[0].length)}}while(o!=t);
+  t=t.replace(/^(?:d|qu)'/i,'');p.title=t&&t[0].toUpperCase()+t.slice(1);return p}
+// command word at the start or end -> the rest of the sentence, or null
+function cmd(text,L,k){const s=cut(L,tidy(text)),r=rx(L,'(?:'+L[k]+')');r.lastIndex=0;let m,hit=null;while(m=r.exec(s)){const e=m.index+m[0].length;if(m.index==0||e==s.length){hit=(s.slice(0,m.index)+' '+s.slice(e)).trim();break}}return hit}
+function script(x){if(/[\u0980-\u09ff]/.test(x))return'bn';if(/[\u0a00-\u0a7f]/.test(x))return'pa';if(/[ٹڈڑںےہھگپچ]/.test(x))return'ur';if(/[ةىيك]|ال/.test(x)&&/[\u0600-\u06ff]/.test(x))return'ar';return null}
+for(const[k,[a,b]]of Object.entries({"en": ["Privacy", "Turn on Microphone, Speech Recognition and Notifications for this app in Settings."], "ur": ["پرائیویسی", "سیٹنگز میں اس ایپ کے لیے مائیک، اسپیچ ریکگنیشن اور نوٹیفکیشن آن کریں۔"], "pa": ["ਪਰਾਈਵੇਸੀ", "ਸੈਟਿੰਗਾਂ ਵਿੱਚ ਇਸ ਐਪ ਲਈ ਮਾਈਕ, ਸਪੀਚ ਰਿਕਗਨੀਸ਼ਨ ਅਤੇ ਨੋਟੀਫਿਕੇਸ਼ਨ ਚਾਲੂ ਕਰੋ।"], "ar": ["الخصوصية", "فعّل الميكروفون والتعرف على الكلام والإشعارات لهذا التطبيق من الإعدادات."], "bn": ["গোপনীয়তা", "সেটিংসে এই অ্যাপের জন্য মাইক্রোফোন, স্পিচ রিকগনিশন ও নোটিফিকেশন চালু করুন।"], "pl": ["Prywatność", "Włącz mikrofon, rozpoznawanie mowy i powiadomienia dla tej aplikacji w Ustawieniach."], "ro": ["Confidențialitate", "Activează microfonul, recunoașterea vocală și notificările pentru această aplicație în Setări."], "es": ["Privacidad", "Activa el micrófono, el reconocimiento de voz y las notificaciones de esta app en Ajustes."], "fr": ["Confidentialité", "Activez le micro, la reconnaissance vocale et les notifications pour cette app dans Réglages."]})){LANG[k].ui.privacy=a;LANG[k].ui.off=b}
+
+{
+const $=i=>document.getElementById(i),esc=x=>String(x).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
+const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch{return null}};
+const NP=window.Capacitor?.isNativePlatform?.()?Capacitor.Plugins:null;
+const T=new Map(),busy=new Map(),queue=new Set(),told=new Set();let last=null,undo=null,base=null,db=null,mode='wait',editing=null,fresh=true;
+
+// language
+let lang=ls('vp-lang');if(!LANG[lang])lang=(navigator.languages||[navigator.language||'en']).map(x=>x.slice(0,2)).find(x=>LANG[x])||'en';
+const u=(k,l=lang)=>LANG[l].ui[k],loc=(l=lang)=>LANG[l].loc+'-u-ca-gregory-nu-latn';
+const clock=(t,l=lang)=>{const[h,m]=t.split(':').map(Number);return l=='en'?(h%12||12)+(m?':'+pad(m):'')+(h<12?' am':' pm'):new Date(2026,0,1,h,m).toLocaleTimeString(loc(l),{hour:'numeric',minute:'2-digit'})};
+const day=(d,l=lang)=>{const now=new Date(),k=Math.round((at(d)-plus(now,0))/864e5);return k==0?u('today',l):k==1?u('tomorrow',l):k==-1?u('yesterday',l):at(d).toLocaleDateString(loc(l),{weekday:'long',day:'numeric',month:'long',...(at(d).getFullYear()!=now.getFullYear()&&{year:'numeric'})})};
+const when=(t,l=lang)=>t.date?day(t.date,l)+(t.time?', '+clock(t.time,l):''):u('nodate',l);
+const key=t=>(t.date||'9999')+(t.time||'99');
+const active=()=>[...T.values()].filter(t=>!t.done).sort((a,b)=>key(a)<key(b)?-1:1);
+const late=t=>t.date&&(t.time?at(t.date,t.time)<new Date():t.date<ymd(new Date()));
+function dress(){
+  const L=LANG[lang],r=document.documentElement;r.lang=L.loc;r.dir=L.rtl?'rtl':'ltr';
+  document.querySelectorAll('[data-t]').forEach(e=>e.textContent=u(e.dataset.t));
+  $('mic').setAttribute('aria-label',u('tap'));$('say').setAttribute('aria-label',u('task'));$('say').placeholder=L.ui.ex[0];$('dlg').setAttribute('aria-label',u('task'));
+  const v=$('lead').value||ls('vp-lead')||'0',f=new Intl.NumberFormat(loc(),{style:'unit',unit:'minute',unitDisplay:'long'});
+  $('lead').innerHTML=[0,10,30,60].map(m=>'<option value="'+m+'">'+esc(f.format(m))+'</option>').join('');$('lead').value=v;
+  $('tries').innerHTML=L.ui.ex.map(x=>'<button type="button" dir="auto">'+esc(x)+'</button>').join('');
+  $('msg').textContent=u('tap');draw();
+}
+$('lang').innerHTML=Object.entries(LANG).map(([k,l])=>'<option value="'+k+'">'+l.name+'</option>').join('');$('lang').value=lang;
+$('lang').onchange=()=>{if(on){heard='';NP?finishHear():dic?dic.stop():rec?.abort()}lang=$('lang').value;ls('vp-lang',lang);dress()};
+
+// storage
+function push(id){
+  if(mode=='local'){const v=JSON.stringify([...T.values()]);ls('vp-tasks',v);NP?.Preferences.set({key:'vp-tasks',value:v}).catch(()=>{});return}
+  if(mode!='db'){queue.add(id);return}
+  const run=async()=>{const t=T.get(id),r=db.doc(base+'/'+id);await(t?r.set(t):r.delete())};
+  const p=(busy.get(id)||Promise.resolve()).then(run).catch(()=>{$('msg').textContent='That change was not saved. Check your signal and try again.'}).finally(()=>{if(busy.get(id)==p)busy.delete(id)});busy.set(id,p);
+}
+function change(list){undo=list.map(([id])=>[id,T.get(id)||null]);for(const[id,t]of list){t?T.set(id,t):T.delete(id);push(id)}$('undo').hidden=false;$('chips').hidden=true;draw();alarms(true)}
+function back(l){const v=undo;if(!v)return reply(u('nothing',l),l);undo=null;for(const[id,t]of v){t?T.set(id,t):T.delete(id);push(id)}$('undo').hidden=true;$('chips').hidden=true;draw();alarms();reply(u('undone',l),l)}
+async function local(){let v=ls('vp-tasks');if(NP)try{v=(await NP.Preferences.get({key:'vp-tasks'})).value||v}catch{}
+  try{for(const t of JSON.parse(v||'[]'))if(!T.has(t.id))T.set(t.id,t)}catch{}mode='local';$('store').hidden=!!NP;$('priv').hidden=!!window.claude?.use;push();draw();alarms()}
+// lock-screen alerts, native app only. iOS keeps 64 pending at most, so repeating tasks use repeating triggers
+let nq=Promise.resolve();
+function plan(now=new Date()){
+  const lead=+$('lead').value*6e4,out=[];
+  for(const t of active()){if(!t.date||!t.time)continue;let d=t.date;const f=()=>new Date(+at(d,t.time)-lead);
+    if(t.repeat)for(let i=0;f()<=now&&i<800;i++)d=advance({...t,date:d},d);
+    const w=f();if(w<=now)continue;const base={title:t.title,body:clock(t.time)},hm={hour:w.getHours(),minute:w.getMinutes()},gap=(w-now)/864e5;
+    if(t.repeat=='daily'&&gap<=1)out.push({...base,w,schedule:{on:hm}});
+    else if(t.repeat=='weekly'&&gap<=7)out.push({...base,w,schedule:{on:{weekday:w.getDay()+1,...hm}}});
+    else if(t.repeat=='weekdays'&&gap<=3){const sh=Math.round((plus(at(d),0)-plus(w,0))/864e5);for(let k=1;k<6;k++)out.push({...base,w,schedule:{on:{weekday:(k-sh+7)%7+1,...hm}}})}
+    else if(t.repeat=='monthly'&&gap<=28&&w.getDate()<29)out.push({...base,w,schedule:{on:{day:w.getDate(),...hm}}});
+    else out.push({...base,w,schedule:{at:w}})}
+  return out.sort((a,b)=>a.w-b.w).slice(0,60).map(({w,...x},i)=>({...x,id:i+1,sound:'default'}));
+}
+function alarms(ask){if(!NP||mode!='local')return;nq=nq.then(async()=>{const N=NP.LocalNotifications,l=plan();let p=(await N.checkPermissions()).display;
+  if(ask&&l.length&&p!='granted'){if(p!='denied')p=(await N.requestPermissions()).display;if(p!='granted')$('msg').textContent=u('off')}
+  const q=(await N.getPending()).notifications;if(q.length)await N.cancel({notifications:q.map(x=>({id:x.id}))});if(p=='granted'&&l.length)await N.schedule({notifications:l})}).catch(()=>{})}
+async function boot(){
+  if(!window.claude?.use)return local();
+  try{
+    const[d,w]=await Promise.all([claude.use('db'),claude.use('user')]);const id=w&&await w.id();
+    if(!d||!id)return local();
+    db=d;base='data/users/'+id;mode='db';for(const q of queue)push(q);queue.clear();
+    db.collection(base).onSnapshot(s=>{const seen=new Set();for(const x of s.docs){seen.add(x.id);if(!busy.has(x.id))T.set(x.id,{...x.data(),id:x.id})}
+      if(!s.metadata?.fromCache)for(const k of[...T.keys()])if(!seen.has(k)&&!busy.has(k))T.delete(k);draw()},()=>{$('msg').textContent='Saved tasks could not be loaded. Reopen the page to try again.'});
+  }catch{await local()}
+}
+
+// speaking
+let tts=null;$('voice').checked=ls('vp-voice')!='0';
+const hush=()=>{NP?.TextToSpeech.stop().catch(()=>{});tts?.stop?.();try{speechSynthesis.cancel()}catch{}};
+$('voice').onchange=()=>{ls('vp-voice',$('voice').checked?'1':'0');if(!$('voice').checked)hush()};
+function talk(x,l){if(!$('voice').checked)return;
+  const own=()=>{try{const vs=speechSynthesis.getVoices(),v=vs.find(v=>v.lang.replace('_','-')==LANG[l].loc)||vs.find(v=>v.lang.slice(0,2)==l);if(vs.length&&!v)return;speechSynthesis.cancel();const s=new SpeechSynthesisUtterance(x);s.lang=v?v.lang:LANG[l].loc;if(v)s.voice=v;speechSynthesis.speak(s)}catch{}};
+  if(NP){(async()=>{const S=NP.TextToSpeech,g=LANG[l].sr||LANG[l].loc,c=LANG[l].loc=='ar'?'ar-SA':LANG[l].loc;for(const v of[c,g])if((await S.isLanguageSupported({lang:v})).supported)return S.speak({text:x,lang:v,category:'playback'})})().catch(()=>{});return}
+  tts?tts.speak(x).catch(e=>{if(e?.code=='not_granted'){tts=null;own()}}):own()}
+try{speechSynthesis.getVoices()}catch{}
+function reply(x,l=lang){$('msg').textContent=x;talk(x,l)}
+
+// commands
+function readout(q,l){
+  const now=new Date(),a=active(),say=(name,s,full)=>reply(name+': '+(s.length?s.length+'. '+s.slice(0,6).map(t=>t.title+(full?', '+when(t,l):t.time?', '+clock(t.time,l):'')).join('. ')+(s.length>6?' +'+(s.length-6):''):u('nothing',l))+'.',l);
+  if(l=='en'){
+    if(/\bnext\b(?! (week|mon|tue|wed|thu|fri|sat|sun))/i.test(q)){const t=a.find(t=>t.date&&!late(t));return reply(t?t.title+'. '+when(t)+'.':'Nothing coming up.')}
+    if(/week/i.test(q))return say('Next 7 days',a.filter(t=>t.date&&t.date<=ymd(plus(now,7))),true);
+    if(/overdue|late|missed/i.test(q))return say('Overdue',a.filter(late),true);
+    if(/\b(all|everything)\b/i.test(q))return say('All tasks',a,true)}
+  const d=parseIn(q,l,now,true).date||ymd(now);say(day(d,l),a.filter(t=>t.date==d));
+}
+function finish(t,l=lang){const rep=t.repeat&&t.date;change([[t.id,rep?{...t,date:advance(t)}:{...t,done:true}]]);reply(u('done',l)+': '+t.title+'.'+(rep?' '+u(t.repeat,l)+': '+when(T.get(t.id),l)+'.':''),l)}
+function handle(raw){
+  const q=raw.trim().replace(/[.!。۔।]+$/,'');if(!q)return;let l=lang;const sc=script(q);if(sc&&sc!=l&&!(sc=='ar'&&l=='ur'))l=sc;
+  const L=LANG[l],a=active(),skip=new Set(flat(L.stop||'').split(' ')),look=x=>find(x,a,last,skip)||(L.it&&cmd(x,L,'it')===''?a.find(t=>t.id==last):null);let m,t,c;
+  const done=x=>(t=look(x))?finish(t,l):0,kill=()=>{change([[t.id,null]]);reply(u('deleted',l)+': '+t.title+'.',l)};
+  const move=x=>{const p=parseIn(x,l,new Date(),true);if(!(p.said||p.shift)||!(t=p.title?look(p.title):a.find(t=>t.id==last)))return false;
+    const n={...t};if(p.shift){const b=new Date(+(t.date?at(t.date,t.time):new Date())+p.shift*6e4);n.date=ymd(b);if(t.time||p.shift<1440)n.time=pad(b.getHours())+':'+pad(b.getMinutes())}
+    else{if(p.time)n.time=p.time;n.date=p.date||t.date||ymd(new Date());if(p.repeat)n.repeat=p.repeat}
+    last=t.id;change([[t.id,n]]);reply(u('moved',l)+': '+t.title+'. '+when(n,l)+'.',l);return true};
+  if(l!='en'){
+    if(cmd(q,L,'cundo')==='')return back(l);
+    if((c=cmd(q,L,'cask'))!=null)return readout(c,l);
+    if((c=cmd(q,L,'cdel'))!=null)return(t=look(c))?kill():reply(u('nf',l)+': '+c,l);
+    if((c=cmd(q,L,'cmove'))!=null&&move(c))return;
+    if((c=cmd(q,L,'cdone'))!=null&&(t=look(c)))return finish(t,l);
+  }else{
+    if(/^undo\b/i.test(q))return back(l);
+    if(/^(what|what's|whats|read|list|show me|tell me|do i have|how many|anything)\b/i.test(q))return readout(q,l);
+    if((m=q.match(/^(?:mark|tick(?: off)?|complete|completed|finished|done(?: with)?|i(?:'ve| have)?(?: just)? (?:done|finished|completed))\s+(.+?)(?:\s+(?:as )?(?:done|complete|completed|finished|off))?$/i))||(m=q.match(/^(.+?) (?:is|are) (?:done|finished|complete)$/i))){
+      if(t=look(m[1]))return finish(t,l);if(!/^complete /i.test(q))return reply(u('nf')+': '+m[1])}
+    if((m=q.match(/^(.+?) (?:done|finished)$/i))&&(t=look(m[1])))return finish(t,l);
+    if(m=q.match(/^(delete|remove|cancel|scrap)\s+(.+)$/i)){if(t=look(m[2]))return kill();if(/^delete/i.test(q))return reply(u('nf')+': '+m[2])}
+    if((m=q.match(/^(?:move|reschedule|push|postpone|snooze|delay|change)\s+(.+)$/i))&&move(m[1]))return;
+  }
+  const bits=l=='en'?split(q):L.and?q.replace(rx(L,'(?:'+L.and+')'),'$1\n').split(/\n|;/).filter(x=>x.trim()):[q];
+  const out=[];let d=null;const now=ymd(new Date()),tm=ymd(plus(new Date(),1));
+  for(const bit of bits){
+    const p=parseIn(bit,l);
+    if(!p.title){const o=T.get(last);if(p.said&&o&&!out.length){const n={...o,date:p.date,time:p.time||o.time,repeat:p.repeat||o.repeat||''};change([[o.id,n]]);return reply(u('saved',l)+': '+o.title+'. '+when(n,l)+'.',l)}continue}
+    // a later part with only a time belongs to the day already named
+    if(d&&p.time&&!p.repeat&&(p.date==now||p.date==tm)&&!/today|tonight|tomorrow/i.test(l=='en'?bit:toEn(bit,L)))p.date=d;
+    if(p.date)d=p.date;
+    out.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),title:p.title,date:p.date,time:p.time,repeat:p.repeat,done:false});
+  }
+  if(!out.length)return reply(u('nc',l),l);
+  last=out[out.length-1].id;change(out.map(t=>[t.id,t]));
+  $('chips').hidden=!(out.length==1&&!out[0].date);
+  reply(u('saved',l)+': '+out.map(t=>t.title+(t.date?'. '+(t.repeat?u(t.repeat,l)+', ':'')+when(t,l):'')).join('. ')+'.'+(out.length==1&&!out[0].date?' '+u('ask',l):''),l);
+}
+
+// listening
+let dic=null,rec=null,on=false,heard='',blocked=false;
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+const live=v=>{on=v;$('mic').classList.toggle('on',v);$('mic').setAttribute('aria-pressed',v)};
+const keys=()=>{$('f').hidden=false;$('say').focus();$('msg').textContent=u('kb')};
+const end=()=>{live(false);const h=heard.trim();heard='';if(h)handle(h);else if($('msg').textContent==u('listen'))$('msg').textContent=u('tap')};
+let quiet;const settle=()=>{clearTimeout(quiet);quiet=setTimeout(()=>on&&dic?.stop(),1600)};
+$('mic').onclick=()=>{
+  if(on){NP?finishHear():dic?dic.stop():rec?.stop();return}
+  if(hearing)return;
+  hush();
+  if(NP)return hear();
+  // dictation has no language setting, so it only serves English; the browser's recogniser is told the language
+  const own=SR&&!blocked;if(lang!='en'&&own||lang=='en'&&!dic&&own){
+    heard='';rec=new SR();rec.lang=LANG[lang].sr||LANG[lang].loc;rec.interimResults=true;
+    rec.onstart=()=>{live(true);$('msg').textContent=u('listen')};
+    rec.onresult=e=>{heard=[...e.results].map(x=>x[0].transcript).join(' ');$('msg').textContent=heard};
+    rec.onerror=e=>{if(/not-allowed|service|audio-capture|language/.test(e.error)){if(!/language/.test(e.error))blocked=true;heard='';keys()}else if(e.error!='aborted')$('msg').textContent=u('nc')};
+    rec.onend=end;try{rec.start()}catch{blocked=true;keys()}return}
+  if(!dic)return keys();
+  heard='';dic.start().then(()=>{$('msg').textContent=u('listen')}).catch(e=>{live(false);if(e?.code!='dismissed'){dic=null;keys()}});
+};
+// iPhone speech recognition; Urdu falls back to Hindi in Latin letters, which the Urdu rules also read
+let nl=false;
+async function hear(){
+  const S=NP.SpeechRecognition;live(true);heard='';
+  try{
+    if((await S.requestPermissions()).speechRecognition!='granted'){live(false);$('f').hidden=false;$('msg').textContent=u('off');return}
+    const n=x=>x.replace(/_/g,'-').toLowerCase(),av=(await S.getSupportedLanguages()).languages,L=LANG[lang];
+    const want=[L.sr,L.loc,...(lang=='ur'?['hi-Latn','hi-Latn-IN','hi-IN-translit']:[])].filter(Boolean);
+    let go=want.map(w=>av.find(x=>n(x)==n(w))).find(Boolean)||(lang!='ur'&&av.find(x=>n(x).split('-')[0]==lang));
+    if(!go){live(false);return keys()}
+    if(!nl){nl=true;await S.addListener('partialResults',({matches})=>{if(matches?.[0]&&hearing){heard=matches[0];$('msg').textContent=heard;clearTimeout(quiet);quiet=setTimeout(finishHear,1700)}})}
+    hearing=true;$('msg').textContent=u('listen');await S.start({language:go.replace(/_/g,'-'),maxResults:1,partialResults:true,popup:false});
+    clearTimeout(quiet);quiet=setTimeout(finishHear,heard?1700:8000);
+  }catch{hearing=false;live(false);$('msg').textContent=u('nc')}
+}
+let hearing=false;
+async function finishHear(){if(!hearing||!on)return;clearTimeout(quiet);live(false);try{await NP.SpeechRecognition.stop()}catch{}
+  // the last words can land just after stop
+  await new Promise(r=>setTimeout(r,500));clearTimeout(quiet);hearing=false;const h=heard;heard='';h?handle(h):$('msg').textContent=u('nc')}
+$('f').onsubmit=e=>{e.preventDefault();const v=$('say').value;$('say').value='';handle(v)};
+$('type').onclick=()=>{$('f').hidden=!$('f').hidden;if(!$('f').hidden)$('say').focus()};
+[...$('chips').children].forEach((b,i)=>b.onclick=()=>{const t=T.get(last);if(!t)return;if(i==2)return edit(t);const n={...t,date:ymd(plus(new Date(),i))};change([[t.id,n]]);reply(u('saved')+': '+t.title+'. '+when(n)+'.')});
+$('read').onclick=()=>readout('',lang);$('undo').onclick=()=>back(lang);
+
+// drawing
+function draw(){
+  const now=new Date(),a=active(),nx=a.find(t=>t.date&&!late(t))||a[0];
+  $('nt').textContent=nx?nx.title:u('none');$('nw').textContent=nx?when(nx):'';
+  let c='';if(nx?.time){const k=Math.round((at(nx.date,nx.time)-now)/6e4),r=new Intl.RelativeTimeFormat(loc(),{style:'short'});c=k<0?u('late'):k<60?r.format(k,'minute'):k<1440?r.format(Math.round(k/60),'hour'):''}$('nc').textContent=c;
+  $('help').hidden=a.length>2;
+  const g=new Map(),add=(k,t)=>g.has(k)?g.get(k).push(t):g.set(k,[t]);
+  for(const t of a)add(late(t)?u('late'):t.date?day(t.date):u('nodate'),t);
+  const fin=[...T.values()].filter(t=>t.done).slice(-5);for(const t of fin)add('\0',t);
+  $('list').innerHTML=[...g].map(([k,l])=>'<h2'+(k==u('late')?' class="late"':'')+'>'+esc(k=='\0'?u('doneH'):k)+'</h2>'+l.map(t=>{const sub=[k==u('late')?day(t.date):'',t.repeat?u(t.repeat):''].filter(Boolean).join(', ');
+    return '<div class="row'+(t.done?' done':'')+'" data-id="'+esc(t.id)+'"><button class="tick" aria-label="'+esc((t.done?u('undo'):u('done'))+': '+t.title)+'"><i></i></button><button class="open"><b dir="auto">'+esc(t.title)+'</b>'+(sub?'<small>'+esc(sub)+'</small>':'')+'</button><span class="when" dir="auto">'+(t.time?esc(clock(t.time)):'')+'</span></div>'}).join('')).join('');
+}
+$('list').onclick=e=>{const r=e.target.closest('.row'),b=e.target.closest('button');if(!r||!b)return;const t=T.get(r.dataset.id);if(!t)return;
+  if(b.className=='tick')return t.done?change([[t.id,{...t,done:false}]]):finish(t);
+  edit(t)};
+function edit(t){editing=t.id;$('et').value=t.title;$('ed').value=t.date||'';$('eh').value=t.time||'';$('er').value=t.repeat||'';link();$('dlg').showModal()}
+const form=()=>{const o={title:$('et').value.trim(),date:$('ed').value||null,time:$('eh').value||null,repeat:$('er').value};if(!o.date&&(o.time||o.repeat))o.date=ymd(new Date());return o};
+const st=d=>ymd(d).replace(/-/g,'')+'T'+pad(d.getHours())+pad(d.getMinutes())+'00';
+const RR={daily:'FREQ=DAILY',weekdays:'FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR',weekly:'FREQ=WEEKLY',monthly:'FREQ=MONTHLY'};
+const span=t=>t.time?[st(at(t.date,t.time)),st(new Date(+at(t.date,t.time)+18e5))]:[t.date.replace(/-/g,''),ymd(plus(at(t.date),1)).replace(/-/g,'')];
+function link(){const t=form();$('gcal').hidden=!t.date;if(t.date)$('gcal').href='https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(t.title)+'&dates='+span(t).join('/')+'&ctz='+encodeURIComponent(Intl.DateTimeFormat().resolvedOptions().timeZone)+(t.repeat?'&recur='+encodeURIComponent('RRULE:'+RR[t.repeat]):'')}
+$('ef').oninput=link;
+$('ef').onsubmit=e=>{e.preventDefault();const t=T.get(editing),o=form();if(t&&o.title)change([[editing,{...t,...o}]]);$('dlg').close()};
+$('edel').onclick=()=>{const t=T.get(editing);$('dlg').close();if(t){change([[t.id,null]]);reply(u('deleted')+': '+t.title+'.')}};
+$('ex').onclick=()=>$('dlg').close();
+$('lead').onchange=()=>{ls('vp-lead',$('lead').value);alarms()};
+$('copy').onclick=async()=>{const a=active();if(!a.length)return;try{const x=a.map(t=>'- '+t.title+(t.date?' ('+when(t)+')':'')).join('\n');try{await navigator.clipboard.writeText(x)}catch{const e=document.createElement('textarea');e.value=x;document.body.append(e);e.select();const ok=document.execCommand('copy');e.remove();if(!ok)throw 0}$('copy').textContent=u('copied');setTimeout(()=>$('copy').textContent=u('copy'),2000)}catch{}};
+if(NP)document.querySelector('[data-t=sound]').hidden=true;
+let dl=window.claude?.use||NP?null:{save:async({filename,data})=>{const h=URL.createObjectURL(new Blob([data],{type:'text/calendar'})),a=document.createElement('a');a.href=h;a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(h),6e4)}};$('ics').hidden=!dl;
+$('ics').onclick=async()=>{const a=active().filter(t=>t.date);if(!a.length)return reply(u('none'));const e=x=>x.replace(/[\\;,]/g,'\\$&');
+  const data=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Voice planner//EN',...a.flatMap(t=>{const[s,f]=span(t),v=t.time?':':';VALUE=DATE:';return['BEGIN:VEVENT','UID:'+t.id+'@voice-planner','DTSTAMP:'+st(new Date()),'DTSTART'+v+s,'DTEND'+v+f,'SUMMARY:'+e(t.title),...(t.repeat?['RRULE:'+RR[t.repeat]]:[]),...(t.time?['BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+e(t.title),'TRIGGER:-PT'+$('lead').value+'M','END:VALARM']:[]),'END:VEVENT']}),'END:VCALENDAR',''].join('\r\n');
+  try{await dl.save({filename:'voice-planner.ics',data})}catch{}};
+
+// alerts while open
+let ac;addEventListener('pointerdown',()=>{try{ac??=new(window.AudioContext||webkitAudioContext)();ac.resume()}catch{}});
+function beep(){try{[0,.25,.5].forEach(d=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=880;g.gain.value=.2;o.connect(g).connect(ac.destination);o.start(ac.currentTime+d);o.stop(ac.currentTime+d+.14)})}catch{}}
+const opened=Date.now();
+function tick(){const now=Date.now(),lead=+$('lead').value*6e4;for(const t of active()){if(!t.time)continue;const w=+at(t.date,t.time),k=t.id+w;if(now>=w-lead&&w>=opened&&now<w+3e5&&!told.has(k)){told.add(k);last=t.id;if(!NP)beep();if(!on)setTimeout(()=>reply(t.title+'. '+clock(t.time)+'.'),900)}}if(!$('list').contains(document.activeElement))draw()}
+setInterval(tick,15000);
+$('tries').onclick=e=>{if(e.target.tagName=='BUTTON'){$('f').hidden=false;$('say').value=e.target.textContent;$('say').focus()}};
+if(!ls('vp-lang')){$('langs').innerHTML=[lang,...Object.keys(LANG).filter(k=>k!=lang)].map(k=>'<button lang="'+LANG[k].loc+'" data-l="'+k+'">'+LANG[k].name+'</button>').join('');$('hi').showModal();
+  $('langs').onclick=e=>{const k=e.target.dataset.l;if(k){lang=$('lang').value=k;ls('vp-lang',k);$('hi').close();dress()}};$('hi').oncancel=()=>ls('vp-lang',lang)}
+dress();boot();
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+if(window.claude?.use){
+  claude.use('tts').then(t=>tts=t).catch(()=>{});
+  claude.use('downloads').then(d=>{dl=d;$('ics').hidden=!d}).catch(()=>{});
+  claude.use('permissions').then(async p=>{if(p&&await p.state('speech')=='unavailable')blocked=true}).catch(()=>{});
+  claude.use('dictation').then(d=>{if(!d)return;dic=d;let f='';
+    d.onPartial(({text})=>{$('msg').textContent=(f+' '+text).trim();heard=f+' '+text;settle()});d.onFinal(({text})=>{f=(f+' '+text).trim();heard=f;$('msg').textContent=f;settle()});
+    d.onState(({state})=>{if(state=='listening'){f='';heard='';live(true)}else if(state=='idle'&&on){clearTimeout(quiet);end();f=''}})}).catch(()=>{});
+}
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({say:$('say').value}));hot?.ready?.(d=>{if(d?.say){$('f').hidden=false;$('say').value=d.say}});
+}
+</script></body></html>
