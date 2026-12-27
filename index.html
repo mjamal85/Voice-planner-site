@@ -3,27 +3,28 @@
 <title>Voice planner</title>
 <meta name="description" content="Say a task with a day and time. Voice planner saves it, sorts it and reads it back.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#5db7f0"><link rel="apple-touch-icon" href="icon-192.png"><link rel="icon" href="icon-192.png"><script>{const h=new Date().getHours();document.documentElement.dataset.phase=h<5||h>20?"night":h<9?"dawn":h<16?"day":"dusk"}</script>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#174a86"><link rel="apple-touch-icon" href="icon-192.png"><link rel="icon" href="icon-192.png"><script>{const h=new Date().getHours();document.documentElement.dataset.phase=h<5||h>20?"night":h<9?"dawn":h<16?"day":"dusk"}</script>
 <style>
 @font-face{font-family:Figtree;font-weight:300 900;font-display:swap;src:url(figtree.woff2) format('woff2')}
 @font-face{font-family:Figtree;font-weight:300 900;font-display:swap;src:url(figtree-ext.woff2) format('woff2');unicode-range:U+0100-02BA,U+1E00-1E9F}
-:root{color-scheme:light dark;--bg:light-dark(#fff,#12141c);--card:light-dark(color-mix(in srgb,var(--h1) 11%,#fff),#1e2230);--ink:light-dark(#1c2030,#f3f4fa);--soft:light-dark(#5a6072,#aab0c4);--line:light-dark(#d9dce6,#363c4f);--go:light-dark(var(--h3),color-mix(in srgb,var(--h1) 55%,#fff));--red:light-dark(#c42a3b,#ff96a0);--lh:1.08}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f141f);--card:light-dark(#f2f5f9,#1a2233);--ink:light-dark(#1c2030,#f3f4fa);--soft:light-dark(#5a6072,#aab0c4);--line:light-dark(#d9dce6,#363c4f);--go:light-dark(#1b5296,#9cc2ee);--red:light-dark(#c42a3b,#ff96a0);--lh:1.08}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-:root,[data-phase=day]{--sky:linear-gradient(#5db7f0,#a9dcfa 55%,#e2f5ff);--on:#0b2f4a;--h1:#62b98a;--h2:#36996b;--h3:#1c7350;--orb:radial-gradient(circle at 35% 28%,#ffe58a,#ffc02e 55%,#ffa51f);--mark:#5a2c00;--halo:#ffd76a}
-[data-phase=dawn]{--sky:linear-gradient(#f79a8c,#ffc29b 50%,#ffe9c9);--on:#4a1c30;--h1:#d9788a;--h2:#b2546f;--h3:#8a3757;--orb:radial-gradient(circle at 35% 28%,#fff0b8,#ffd06b 55%,#ffb347);--mark:#632200;--halo:#ffe3a1}
-[data-phase=dusk]{--sky:linear-gradient(#3c2a63,#93477f 48%,#f58a6b 92%);--on:#fff;--h1:#8a3f78;--h2:#5f2d66;--h3:#3f2054;--orb:radial-gradient(circle at 35% 28%,#ffe0a3,#ffa552 55%,#ff7f4a);--mark:#5a1b0a;--halo:#ffb27a}
-[data-phase=night]{--sky:linear-gradient(#0d1533,#1f2d63 60%,#3d4f94);--on:#fff;--h1:#33478a;--h2:#24346d;--h3:#182450;--orb:radial-gradient(circle at 35% 28%,#fffdf2,#f2ecd2 55%,#d9d2b4);--mark:#1c2752;--halo:#cdd6ff}
-:lang(ur){--lh:1.7}:lang(ar),:lang(bn),:lang(pa){--lh:1.4}
+:root{--orb:radial-gradient(circle at 38% 26%,#fff 40%,#e3ebf5);--mark:#12315c;--on:#fff}
+:root,[data-phase=day]{--sky:linear-gradient(#174a86,#2f6cae 58%,#7fb0dc);--h1:#2b629e;--h2:#1d4a7f;--h3:#12315c;--halo:#d6e7f8}
+[data-phase=dawn]{--sky:linear-gradient(#2c4a78,#5f7fab 58%,#c3cbd8);--h1:#44648f;--h2:#2c4a75;--h3:#183258;--halo:#e6ebf3}
+[data-phase=dusk]{--sky:linear-gradient(#14274d,#33507f 58%,#8391b3);--h1:#33507f;--h2:#223b66;--h3:#152848;--halo:#d3dcee}
+[data-phase=night]{--sky:linear-gradient(#0a152b,#142746 60%,#26416b);--h1:#223a61;--h2:#182c4e;--h3:#0f1e39;--halo:#a9bddd}
+:lang(ur){--lh:1.7}:lang(ar),:lang(bn),:lang(pa),:lang(hi){--lh:1.4}:lang(zh){--lh:1.25}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 Figtree,system-ui,"Segoe UI","Noto Sans",Arial,sans-serif;overflow-x:clip}
-:lang(ur) body,:lang(ar) body,:lang(bn) body,:lang(pa) body{line-height:1.7}
+:lang(ur) body,:lang(ar) body,:lang(bn) body,:lang(pa) body,:lang(hi) body{line-height:1.7}
 button,input,select{font:inherit;color:inherit}button{cursor:pointer;min-height:44px;border:0}
 input,select{min-height:50px;border:2px solid var(--line);border-radius:14px;background:var(--bg);padding:6px 14px;width:100%}
 :focus-visible{outline:3px solid var(--on);outline-offset:3px}main :focus-visible,dialog :focus-visible{outline-color:var(--go)}
 h1,h2,p{margin:0}.in{max-width:600px;margin:auto;padding-inline:max(18px,env(safe-area-inset-left)) max(18px,env(safe-area-inset-right))}[hidden]{display:none!important}
 .land{display:block;width:100%;height:clamp(110px,24vw,170px);margin-bottom:-1px}
-.cloud{max-height:300px;position:absolute;inset:0 0 auto;width:100%;height:auto;aspect-ratio:2;pointer-events:none}header .cloud{top:120px}#hi .cloud{top:58px}.cloud .c{opacity:.75}.cloud .s{display:none}
-[data-phase=dawn] .c{opacity:.45}[data-phase=dusk] .c,[data-phase=night] .c{display:none}[data-phase=dusk] .s{display:block;opacity:.45}[data-phase=night] .s{display:block}
+.cloud{max-height:300px;position:absolute;inset:0 0 auto;width:100%;height:auto;aspect-ratio:2;pointer-events:none}header .cloud{top:120px}#hi .cloud{top:58px}.cloud .c{opacity:.16}.cloud .s{display:none}
+[data-phase=dusk] .c,[data-phase=night] .c{display:none}[data-phase=dusk] .s{display:block;opacity:.4}[data-phase=night] .s{display:block}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
 
@@ -36,12 +37,12 @@ claude-header{--claude-color:var(--on);--claude-background:transparent}
 #lang{width:auto;max-width:150px;min-height:44px;background:color-mix(in srgb,var(--on) 12%,transparent);border:0;border-radius:99px;font-weight:700;padding:4px 14px}#lang option{color:#111;background:#fff}
 .next{text-align:center;padding:26px 4px 0;min-height:150px}
 .next strong{display:block;font-size:clamp(32px,9vw,46px);line-height:var(--lh);font-weight:850;letter-spacing:-.02em;overflow-wrap:anywhere;text-wrap:balance}
-:lang(ur) .next strong,:lang(ar) .next strong,:lang(bn) .next strong,:lang(pa) .next strong{letter-spacing:0}
+:lang(ur) .next strong,:lang(ar) .next strong,:lang(bn) .next strong,:lang(pa) .next strong,:lang(hi) .next strong,:lang(zh) .next strong{letter-spacing:0}
 .next div{display:flex;justify-content:center;gap:4px 10px;flex-wrap:wrap;font-weight:650;font-size:18px;margin-top:10px}
 #nc:not(:empty){background:color-mix(in srgb,var(--on) 14%,transparent);border-radius:99px;padding:0 12px}
 .stage{position:relative;margin-top:18px}.stage .land{position:relative}
 .stage::before{content:"";display:block;height:92px}
-#mic{position:absolute;z-index:1;left:50%;bottom:-8px;translate:-50%;display:grid;place-items:center;width:164px;height:164px;border-radius:50%;background:var(--orb);color:var(--mark);padding:0;box-shadow:0 0 0 14px color-mix(in srgb,var(--halo) 34%,transparent),0 0 70px 26px color-mix(in srgb,var(--halo) 48%,transparent);transition:scale .15s}
+#mic{position:absolute;z-index:1;left:50%;bottom:-8px;translate:-50%;display:grid;place-items:center;width:164px;height:164px;border-radius:50%;background:var(--orb);color:var(--mark);padding:0;box-shadow:0 0 0 14px color-mix(in srgb,var(--halo) 26%,transparent),0 12px 40px 4px #0a152b55;transition:scale .15s}
 #mic:active{scale:.95}#mic svg{width:72px}
 #mic::before,#mic::after{content:"";position:absolute;inset:0;border-radius:50%;border:4px solid var(--halo);opacity:0;pointer-events:none}
 #mic.on::before,#mic.on::after{animation:ring 1.6s infinite ease-out}#mic.on::after{animation-delay:.8s}
@@ -95,11 +96,11 @@ dialog a{text-align:center;text-decoration:none;display:grid;place-items:center}
 </div></main>
 <style>
 #hi{border:0;width:100%;height:100%;max-width:none;max-height:none;background:var(--h3);color:var(--on);padding:0}
-#hi .air{padding-top:calc(34px + env(safe-area-inset-top))}
+#hi .air{padding-top:calc(26px + env(safe-area-inset-top))}
 #hi h2:focus,#ef:focus{outline:none}#hi h2{text-align:center;font-size:40px;line-height:1.05;font-weight:850;letter-spacing:-.02em;padding:0}
-#hi .stage::before{height:80px}#hi .orb{position:absolute;z-index:1;left:50%;bottom:0;translate:-50%;width:124px;height:124px;border-radius:50%;display:grid;place-items:center;background:var(--orb);color:var(--mark);box-shadow:0 0 0 12px color-mix(in srgb,var(--halo) 34%,transparent),0 0 60px 22px color-mix(in srgb,var(--halo) 48%,transparent)}#hi .orb svg{width:56px}
+#hi .stage::before{height:52px}#hi .orb{position:absolute;z-index:1;left:50%;bottom:0;translate:-50%;width:124px;height:124px;border-radius:50%;display:grid;place-items:center;background:var(--orb);color:var(--mark);box-shadow:0 0 0 12px color-mix(in srgb,var(--halo) 26%,transparent),0 10px 32px 2px #0a152b55}#hi .orb svg{width:56px}
 #langs{max-width:460px;margin:-8px auto 0;padding:28px 18px calc(28px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-#langs button{background:#ffffff26;color:#fff;border-radius:20px;font-size:20px;font-weight:700;min-height:62px;line-height:1.5}#langs button:first-child{grid-column:1/-1;background:#fff;color:var(--h3);font-weight:800}#langs :focus-visible{outline-color:#fff}
+#langs button{background:#ffffff1f;color:#fff;border-radius:16px;font-size:18px;font-weight:650;min-height:54px;line-height:1.5}#langs button:first-child{grid-column:1/-1;background:#fff;color:var(--h3);font-weight:800}#langs :focus-visible{outline-color:#fff}
 </style>
 <dialog id="hi" aria-label="Choose your language"><div class="air"><svg class="cloud" viewBox="0 0 400 200" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><g class="c" fill="#fff"><path d="M18 128h92a17 17 0 0 0 0-34 13 13 0 0 0-6 1 25 25 0 0 0-48-5 18 18 0 0 0-22 10 14 14 0 0 0-16 28Z"/><path d="M306 84h70a13 13 0 0 0 0-27l-5 1a20 20 0 0 0-38-4 14 14 0 0 0-17 8 11 11 0 0 0-10 22Z"/></g><g class="s" fill="#fff"><circle cx="40" cy="60" r="1.6"/><circle cx="92" cy="104" r="1.1"/><circle cx="128" cy="38" r="1.3"/><circle cx="186" cy="74" r="1"/><circle cx="286" cy="92" r="1.2"/><circle cx="330" cy="50" r="1.4"/><circle cx="372" cy="112" r="1.7"/><circle cx="60" cy="146" r="1.2"/><circle cx="350" cy="160" r="1.1"/></g></svg><h2 tabindex="-1" autofocus>Voice planner</h2><div class="stage"><div class="orb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="8.5" y="2" width="7" height="12" rx="3.5" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4M8.5 22h7"/></svg></div><svg class="land" viewBox="0 0 800 170" preserveAspectRatio="none" aria-hidden="true"><path fill="var(--h1)" d="M0 88C110 30 190 26 300 70S520 110 640 44 760 22 800 34V170H0Z"/><path fill="var(--h2)" d="M0 120C120 80 220 84 340 118S600 146 800 78V170H0Z"/><path fill="var(--h3)" d="M0 150C160 112 300 128 430 148S690 160 800 132V170H0Z"/></svg></div></div><div id="langs"></div></dialog>
 <dialog id="dlg"><form id="ef" tabindex="-1" autofocus>
@@ -191,7 +192,7 @@ function parse(raw,now=new Date(),move=false,keep=false){
 }
 const split=x=>x.split(/\s*(?:;|,?\s+and then\s+|,?\s+then\s+|,?\s+and also\s+|,?\s+also\s+|,?\s+and (?=remind me|add )|\.\s+(?=[A-Za-z]))\s*/i).filter(Boolean);
 const STOP=new Set('the a an to my for of with and task reminder at on in as is that it'.split(' '));
-const words=x=>flat(x).replace(/[^\p{L}\p{M}\p{N} ]/gu,' ').split(/\s+/).map(w=>w.replace(/^(?:[وبفك]?ال|لل)(?=..)/,'')).filter(w=>w&&!STOP.has(w));
+const words=x=>flat(x).replace(/[\u3400-\u9fff]/g,' $& ').replace(/[^\p{L}\p{M}\p{N} ]/gu,' ').split(/\s+/).map(w=>w.replace(/^(?:[وبفك]?ال|لل)(?=..)/,'')).filter(w=>w&&!STOP.has(w));
 const near=(x,y)=>{let i=0;while(i<x.length&&x[i]==y[i])i++;return i>3&&i>=Math.min(x.length,y.length)*.75};
 function find(q,list,last,skip=new Set){
   const w=words(q).filter(x=>!skip.has(x));if(!w.length||/^(it|that|this|last one|the last one)$/i.test(q.trim()))return list.find(t=>t.id==last)||null;
@@ -268,14 +269,15 @@ fr:{name:'Français',loc:'fr-FR',num:{une:1,un:1,deux:2,trois:3,quatre:4,cinq:5,
  lead:"rappelle-moi de|rappelle-moi d'|rappelle moi de|rappelle-moi|je dois|il faut|ajoute|s'il te plait",trail:"s'il te plait|s'il vous plait|pour|a|le|la|de",cdone:'fait|faite|termine|terminee|fini|finie',cdel:'supprime|efface',cmove:'deplace|change|reporte|decale',cask:"qu'est-ce que j'ai|qu'est-ce qu'il y a|qu'ai-je|lis-moi|lis|montre-moi",cundo:'annuler|annule',stop:'le la les a au est de pour comme',it:'ca|cela',and:'et puis|puis|et ensuite|ensuite',
  ui:ui("Touchez et parlez|J'écoute…|Touchez le micro du clavier, parlez, puis appuyez sur Ajouter.|Ajouter|Aucune tâche|En retard|Sans date|Terminées|Enregistré|Déplacé|Supprimé|Terminé|Annulé|Quand ?|Introuvable|Je n'ai pas compris. Réessayez.|Qu'est-ce que j'ai aujourd'hui ?|Rien|Annuler|Écrire|Plus|Tâche|Date|Heure|Répéter|Jamais|Chaque jour|Du lundi au vendredi|Chaque semaine|Chaque mois|Enregistrer|Supprimer|Fermer|Ajouter à Google Agenda|Enregistrer dans mon agenda|Copier ma liste|Copié|Répondre à voix haute|Dites par exemple|Alerte avant|Aujourd'hui|Demain|Hier|Les tâches restent sur cet appareil. Effacer les données du navigateur les supprime. Votre navigateur peut envoyer l'audio à son service vocal.|Les alertes ne sonnent que si cette page est ouverte. Pour une alerte téléphone verrouillé, enregistrez les tâches dans votre agenda.",['Appeler le plombier demain à 15h','Déplace le plombier à 17h','Plombier fait'])}
 };
-const XP={a:'aáàâăąä',c:'cćç',e:'eéèêëę',i:'iíîï',l:'lł',n:'nñń',o:'oóôö',s:'sśșş',t:'tțţ',u:'uúùûü',z:'zźż','ا':'اأإآ','ي':'يیى','ی':'یيى','ى':'ىيی','ة':'ةه','ک':'کك','ہ':'ہهة'};
+const XP={a:'aáàâăąäã',c:'cćç',e:'eéèêëę',i:'iíîï',l:'lł',n:'nñń',o:'oóôöõ',s:'sśșş',t:'tțţ',u:'uúùûü',z:'zźż','ا':'اأإآ','ي':'يیى','ی':'یيى','ى':'ىيی','ة':'ةه','ک':'کك','ہ':'ہهة','е':'её'};
 const flat=x=>x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ł/g,'l').replace(/[أإآ]/g,'ا').replace(/[يى]/g,'ی').replace(/ك/g,'ک').normalize('NFC');
-const EDGE='\\s,،.;؛؟?!¿¡"।';
+const EDGE='\\s,،.;؛؟?!¿¡"।。，！？、：“”';
 const cache={};
 function rx(L,p,end=''){const k=L.loc+p+end;if(cache[k])return cache[k];
   const xp=x=>[...x.normalize('NFC')].map(c=>XP[c]?'['+XP[c]+']':c).join('');
   const nums=Object.keys(L.num).sort((a,b)=>b.length-a.length).map(xp).join('|');
-  const s=xp(p).replace(/#/g,'(\\d{1,2}|'+nums+')').replace(/%/g,'(\\d{2}|'+nums+')');
+  const s=xp(L.nosp?p.replace(/ /g,' ?'):p).replace(/#/g,'(\\d{1,2}|'+nums+')').replace(/%/g,'(\\d{2}|'+nums+')');
+  if(L.nosp)return cache[k]=new RegExp('()(?:'+s+')'+end,'gi');
   return cache[k]=new RegExp('(^|['+EDGE+'])(?:'+s+')(?=$|['+EDGE+'])'+end,'gi')}
 const digits=x=>x.replace(/[٠-٩]/g,c=>c.charCodeAt()-0x660).replace(/[۰-۹]/g,c=>c.charCodeAt()-0x6f0).replace(/[০-৯]/g,c=>c.charCodeAt()-0x9e6).replace(/[੦-੯]/g,c=>c.charCodeAt()-0xa66);
 const tidy=x=>digits(x.normalize('NFC')).replace(/[\u064b-\u0652]/g,'').replace(/[’‘]/g,"'").replace(/\s+/g,' ').trim();
@@ -285,15 +287,15 @@ function toEn(text,L,move){
   const sub=(p,f)=>{if(p)s=s.replace(rx(L,p),(m,b,...g)=>{const r=typeof f=='string'?f:f(...g.slice(0,-2));return r==null?m:b+' '+r+' '})};
   const alt=x=>x.replace(/\|/g,'|');
   const post=x=>x?'(?: (?:'+x+'))?':'',pre=x=>x?'(?:(?:'+x+') )?':'';
-  L.months.split(' ').forEach((m,i)=>sub(pre(L.mpre)+'# '+pre(L.mlink)+'(?:'+m+')'+post(L.mpost),d=>nm(d)+' '+MON[i]));
+  if(L.months)L.months.split(' ').forEach((m,i)=>sub(pre(L.mpre)+'# '+pre(L.mlink)+'(?:'+m+')'+post(L.mpost),d=>nm(d)+' '+MON[i]));
   L.days.forEach((d,i)=>sub(L.every.replace(/@/g,'(?:'+alt(d).replace(/^ال/,'(?:ال)?')+')').replace(/^|$/g,'').replace(/^/,'(?:').replace(/$/,')')+post(L.dpost),'every '+DAY[i]));
   for(const[k,v]of[['daily','every day'],['weekdays','every weekday'],['weekly','every week'],['monthly','every month'],['nextweek','next week']])sub(L[k],v);
   for(const[p,v]of L.extra||[])sub(p,v);
   const U=['minutes','hours','days','weeks'];
   L.unit.forEach((u,i)=>{if(L.pre){sub('(?:'+L.pre+') # (?:'+u+')',n=>'in '+nm(n)+' '+U[i]);sub('(?:'+L.pre+') (?:'+u+')','in 1 '+U[i])}if(L.post)sub('# (?:'+u+') (?:'+L.post+')',n=>'in '+nm(n)+' '+U[i])});
   for(const[p,k]of[...L.times,...(move&&L.mtimes||[])])sub('(?:'+p+')'+post(L.tpost),(...g)=>{g=g.filter(x=>x!=null);
-    if(typeof k=='string'&&k!='%')return'at@'+k;let h=nm(g[0]),m=k=='%'?nm(g[1]):k;if(h>23||m>59)return null;if(m<0){m+=60;h=h==1?12:h-1}return'at@'+h+':'+pad(m)});
-  s=s.replace(/at@/g,'at ');
+    if(typeof k=='string'&&k!='%')return'at@'+k;let h=nm(g[0]),m=k=='%'?nm(g[1]):k;if(h>23||m>59)return null;if(m<0){m+=60;h=h==1?12:h-1}return'at@'+h+'@@'+pad(m)});
+  s=s.replace(/@@/g,':').replace(/at@/g,'at ');
   if(move)L.unit.forEach((u,i)=>sub('# (?:'+u+')',n=>'by '+nm(n)+' '+U[i]));
   sub(L.tonight,'tonight');sub(L.aft,'day after tomorrow');
   for(const k of['afternoon','morning','evening','night'])sub(L[k],'in the '+k);
@@ -306,11 +308,52 @@ function parseIn(text,code,now=new Date(),move=false){
   if(code=='en')return parse(text,now,move);
   const L=LANG[code],p=parse(toEn(text,L,move),now,move,true);let t=p.title,o;
   do{o=t;t=cut(L,t);for(const[k,re]of[['lead','^'],['trail','$']]){const r=rx(L,'(?:'+L[k]+')',re=='$'?'$':'');r.lastIndex=0;const m=r.exec(t);if(m&&(re=='$'||m.index==0&&!m[1]))t=t.slice(0,m.index)+t.slice(m.index+m[0].length)}}while(o!=t);
-  t=t.replace(/^(?:d|qu)'/i,'');p.title=t&&t[0].toUpperCase()+t.slice(1);return p}
+  t=t.replace(/^(?:d|qu)'/i,'');if(L.nosp)t=t.replace(/([\u3400-\u9fff]) +(?=[\u3400-\u9fff])/g,'$1');p.title=t&&t[0].toUpperCase()+t.slice(1);return p}
 // command word at the start or end -> the rest of the sentence, or null
-function cmd(text,L,k){const s=cut(L,tidy(text)),r=rx(L,'(?:'+L[k]+')');r.lastIndex=0;let m,hit=null;while(m=r.exec(s)){const e=m.index+m[0].length;if(m.index==0||e==s.length){hit=(s.slice(0,m.index)+' '+s.slice(e)).trim();break}}return hit}
-function script(x){if(/[\u0980-\u09ff]/.test(x))return'bn';if(/[\u0a00-\u0a7f]/.test(x))return'pa';if(/[ٹڈڑںےہھگپچ]/.test(x))return'ur';if(/[ةىيك]|ال/.test(x)&&/[\u0600-\u06ff]/.test(x))return'ar';return null}
+function cmd(text,L,k){const s=cut(L,tidy(text)),r=rx(L,'(?:'+L[k]+')');r.lastIndex=0;let m,hit=null;while(m=r.exec(s)){const e=m.index+m[0].length;if(m.index==0||e==s.length||L.mid?.includes(k)){hit=(s.slice(0,m.index)+' '+s.slice(e)).trim();break}}return hit}
+function script(x){if(/[\u3400-\u9fff]/.test(x))return'zh';if(/[\u0900-\u0963]/.test(x))return'hi';if(/[\u0400-\u04ff]/.test(x))return'ru';if(/[\u0980-\u09ff]/.test(x))return'bn';if(/[\u0a00-\u0a7f]/.test(x))return'pa';if(/[ٹڈڑںےہھگپچ]/.test(x))return'ur';if(/[ةىيك]|ال/.test(x)&&/[\u0600-\u06ff]/.test(x))return'ar';return null}
 for(const[k,[a,b]]of Object.entries({"en": ["Privacy", "Turn on Microphone, Speech Recognition and Notifications for this app in Settings."], "ur": ["پرائیویسی", "سیٹنگز میں اس ایپ کے لیے مائیک، اسپیچ ریکگنیشن اور نوٹیفکیشن آن کریں۔"], "pa": ["ਪਰਾਈਵੇਸੀ", "ਸੈਟਿੰਗਾਂ ਵਿੱਚ ਇਸ ਐਪ ਲਈ ਮਾਈਕ, ਸਪੀਚ ਰਿਕਗਨੀਸ਼ਨ ਅਤੇ ਨੋਟੀਫਿਕੇਸ਼ਨ ਚਾਲੂ ਕਰੋ।"], "ar": ["الخصوصية", "فعّل الميكروفون والتعرف على الكلام والإشعارات لهذا التطبيق من الإعدادات."], "bn": ["গোপনীয়তা", "সেটিংসে এই অ্যাপের জন্য মাইক্রোফোন, স্পিচ রিকগনিশন ও নোটিফিকেশন চালু করুন।"], "pl": ["Prywatność", "Włącz mikrofon, rozpoznawanie mowy i powiadomienia dla tej aplikacji w Ustawieniach."], "ro": ["Confidențialitate", "Activează microfonul, recunoașterea vocală și notificările pentru această aplicație în Setări."], "es": ["Privacidad", "Activa el micrófono, el reconocimiento de voz y las notificaciones de esta app en Ajustes."], "fr": ["Confidentialité", "Activez le micro, la reconnaissance vocale et les notifications pour cette app dans Réglages."]})){LANG[k].ui.privacy=a;LANG[k].ui.off=b}
+/*L2*/
+Object.assign(LANG,{
+zh:{name:'中文',loc:'zh-CN',nosp:1,mid:['cmove'],num:{'十二':12,'十一':11,'十五':15,'二十':20,'三十':30,'四十五':45,'四十':40,'五十':50,'一':1,'二':2,'两':2,'三':3,'四':4,'五':5,'六':6,'七':7,'八':8,'九':9,'十':10},
+ days:['日|天','一','二','三','四','五','六'].map(d=>'(?:星期|礼拜|周)(?:'+d+')'),next:'下(?:个)?@',every:'每(?:个)?@',daily:'每天|每日',weekdays:'每个工作日|工作日',weekly:'每个星期|每星期|每周|每个礼拜',monthly:'每个月|每月',
+ today:'今天|今日',tom:'明天|明日',aft:'后天',tonight:'今天晚上|今晚',morning:'早上|上午|早晨|清晨',afternoon:'下午',evening:'傍晚|晚上',night:'夜里|半夜',noon:'中午',nextweek:'下(?:个)?(?:星期|礼拜|周)(?![一二三四五六日天])',
+ months:'',unit:['分钟','(?:个)?(?:小时|钟头)','天','(?:个)?(?:星期|礼拜|周)'],post:'以后|之后|后',extra:[['半(?:个)?小时(?:以后|之后|后)','in 30 minutes'],['#月#(?:日|号)',(a,b)=>{const n=x=>LANG.zh.num[x]||+x;return n(b)+' '+MON[n(a)-1]}]],
+ times:[['#(?:点|點)半',30],['#(?:点|點)一刻',15],['#(?:点|點)三刻',45],['#(?:点|點)%分?','%'],['#:%','%'],['中午#(?:点|點)(?:钟|整)?|#(?:点|點)(?:钟|整)?',0]],tpost:'之前|前',
+ lead:'提醒我|记得|我需要|我要|帮我|添加',trail:'提醒我|吧',cdone:'做完了|完成了|已完成|搞定了|完成|好了',cdel:'删除|删掉',cmove:'推迟到|推迟|改到|移到|改成|调到|挪到',cask:'有什么安排|有什么事情|有什么事|有什么|要做什么|我的任务',cundo:'撤销|撤回',stop:'把 给 的 了',it:'它|这个|把它',and:'然后|接着',
+ ui:ui('点一下，开始说|正在听…|点键盘上的麦克风，说出任务，然后点“添加”。|添加|还没有任务|已过期|未定日期|已完成|已保存|已更改|已删除|已完成|已撤销|什么时候？|没有找到|没听清，请再说一次。|今天有什么安排？|没有安排|撤销|改用打字|更多|任务|日期|时间|重复|从不|每天|工作日|每周|每月|保存|删除|关闭|添加到 Google 日历|保存到我的日历|复制清单|已复制|语音回复|可以这样说|提前提醒|今天|明天|昨天|任务只保存在这台设备上，清除浏览器数据会删除它们。浏览器可能会把录音发送到它的语音服务。|只有打开本页面时才会响铃提醒。要在锁屏时收到提醒，请把任务保存到日历。',['明天下午3点给水管工打电话','把水管工改到5点','水管工完成了'])},
+hi:{name:'हिन्दी',loc:'hi-IN',num:{'एक':1,'दो':2,'तीन':3,'चार':4,'पांच':5,'पाँच':5,'छह':6,'छः':6,'छे':6,'सात':7,'आठ':8,'नौ':9,'दस':10,'ग्यारह':11,'बारह':12,'पंद्रह':15,'पन्द्रह':15,'बीस':20,'तीस':30,ek:1,do:2,teen:3,char:4,chaar:4,paanch:5,panch:5,chhe:6,saat:7,aath:8,nau:9,das:10,gyarah:11,barah:12},
+ days:['रविवार|इतवार','सोमवार','मंगलवार','बुधवार','गुरुवार|बृहस्पतिवार','शुक्रवार','शनिवार'],dpost:'को|तक|ko|tak',next:'(?:अगले|agle) @',every:'(?:हर|प्रत्येक|har) @',daily:'हर रोज़|हर रोज|हर दिन|रोज़ाना|रोजाना|प्रतिदिन|रोज़|रोज|har roz|har din',weekly:'हर हफ़्ते|हर हफ्ते|हर सप्ताह',monthly:'हर महीने|हर माह',
+ today:'आज|aaj|aj',tom:'कल|kal',aft:'परसों|parson',tonight:'आज रात(?: को)?|aaj raat(?: ko)?',morning:'सुबह|subah',afternoon:'दोपहर(?: को| में)?|dopahar',evening:'शाम(?: को| में)?|shaam|sham',night:'रात(?: को| में)?|raat',nextweek:'अगले हफ़्ते|अगले हफ्ते|अगले सप्ताह',
+ months:'जनवरी फ़रवरी|फरवरी मार्च अप्रैल मई जून जुलाई अगस्त सितंबर|सितम्बर अक्टूबर|अक्तूबर नवंबर|नवम्बर दिसंबर|दिसम्बर',mpost:'को|तक',unit:['मिनटों|मिनट|minute|minat','घंटों|घंटे|घंटा|घण्टे|ghante|ghanta','दिनों|दिन|din','हफ़्तों|हफ़्ते|हफ्ते|सप्ताह|hafte'],post:'के बाद|बाद|में|ke baad|baad|mein',extra:[['(?:आधे घंटे|aadhe ghante) (?:में|के बाद|बाद|mein|baad)','in 30 minutes']],
+ times:[['(?:साढ़े|sadhe|saadhe) # (?:बजे|baje)',30],['(?:सवा|sawa) # (?:बजे|baje)',15],['(?:पौने|paune) # (?:बजे|baje)',-15],['(?:डेढ़|dedh) (?:बजे|baje)','1:30'],['(?:ढाई|dhai) (?:बजे|baje)','2:30'],['# बजकर % मिनट','%'],['#:%(?: (?:बजे|baje))?','%'],['# (?:बजे|baje)',0]],tpost:'पर|तक|को|par|tak|ko',
+ lead:'को|मुझे|कृपया|mujhe',trail:'याद दिला देना|याद दिलाना|याद दिला दो|याद दिलाओ|yaad dilana|को|ko',cdone:'हो गया है|हो गया|हो गई|पूरा हुआ|कर लिया|पूरा|ho gaya|ho gayi',cdel:'हटा दो|हटा दें|हटाओ|मिटा दो|डिलीट करो|डिलीट करें|delete karo|hata do',cmove:'बदल दो|बदल दें|बदलो|बदलें|badal do',cask:'क्या क्या है|क्या है|क्या करना है|बताओ|बताइए|kya hai|kya karna hai',cundo:'वापस करो|वापस लो|वापस',stop:'को का की के पर में ko ka ki ke par',it:'इसे|यह|ise',and:'और फिर|फिर',
+ ui:ui('दबाएँ और बोलें|सुन रहा है…|कीबोर्ड का माइक दबाएँ, बोलें, फिर जोड़ें दबाएँ।|जोड़ें|अभी कोई काम नहीं|समय निकल गया|बिना तारीख|पूरे हुए|सहेजा गया|बदला गया|हटाया गया|पूरा हुआ|वापस किया गया|कब?|नहीं मिला|समझ नहीं आया। फिर से बोलें।|आज क्या है?|कुछ नहीं|वापस करें|लिखकर बताएँ|और|काम|तारीख|समय|दोहराएँ|कभी नहीं|हर रोज़|सोमवार से शुक्रवार|हर हफ़्ते|हर महीने|सहेजें|हटाएँ|बंद करें|Google Calendar में जोड़ें|मेरे कैलेंडर में सहेजें|सूची कॉपी करें|कॉपी हो गई|जवाब बोलकर दें|ऐसे बोलें|पहले याद दिलाएँ|आज|कल|बीता कल|काम इसी डिवाइस पर रहते हैं। ब्राउज़र का डेटा साफ़ करने से वे मिट जाएँगे। ब्राउज़र आपकी आवाज़ अपनी स्पीच सेवा को भेज सकता है।|अलर्ट तभी बजता है जब यह पेज खुला हो। लॉक फ़ोन पर अलर्ट के लिए काम अपने कैलेंडर में सहेजें।',['कल 3 बजे प्लंबर को फ़ोन करना','प्लंबर को 5 बजे बदलो','प्लंबर हो गया'])},
+pt:{name:'Português',loc:'pt-BR',num:{uma:1,um:1,duas:2,dois:2,tres:3,quatro:4,cinco:5,seis:6,sete:7,oito:8,nove:9,dez:10,onze:11,doze:12,quinze:15,vinte:20,trinta:30},
+ days:['domingo','segunda(?:-feira| feira)?','terca(?:-feira| feira)?','quarta(?:-feira| feira)?','quinta(?:-feira| feira)?','sexta(?:-feira| feira)?','sabado'],dpre:'para|ate|na|no',next:'(?:na |no )?proxim(?:a|o) @|(?:na |no )?@ que vem',every:'tod(?:a|o) @|todas as @s?|todos os @s?|cada @',daily:'todos os dias|todo dia|cada dia|diariamente',weekdays:'de segunda a sexta|em dias uteis|dias uteis',weekly:'toda semana|todas as semanas|semanalmente',monthly:'todo mes|todos os meses|mensalmente',
+ today:'(?:para )?hoje',tom:'(?:para )?amanha',aft:'depois de amanha',tonight:'hoje a noite|esta noite',morning:'(?:de|da|pela) manha',afternoon:'(?:a|da|de) tarde',night:'(?:a|da|de) noite',noon:'ao meio-dia|ao meio dia|meio-dia',nextweek:'(?:na )?proxima semana|(?:na )?semana que vem',
+ months:'janeiro fevereiro marco abril maio junho julho agosto setembro outubro novembro dezembro',mpre:'no dia|ate|em|dia',mlink:'de',unit:['minutos?','horas?','dias?','semanas?'],pre:'daqui a|dentro de|em',extra:[['(?:daqui a|dentro de|em) meia hora','in 30 minutes']],
+ times:[['(?:para )?as? #(?: horas?)? e meia',30],['quinze para as? #',-15],['(?:para )?as? # e %','%'],['(?:(?:para )?as? )?#:%','%'],['(?:(?:para )?as? )?# ?h ?%','%'],['(?:para )?as? # ?(?:horas?|h)|(?:para )?as #',0]],
+ lead:'me lembre de|lembre-me de|me lembra de|lembrar de|preciso|tenho que|adicione|adicionar|por favor',trail:'por favor|para|a|o|de|em|no|na',cdone:'feito|feita|concluido|concluida|pronto|pronta|terminado|terminei|ja fiz',cdel:'apague|apagar|apaga|exclua|excluir|remova|remover',cmove:'mude|mudar|muda|mova|mover|adie|adiar|passe',cask:'o que eu tenho|o que tenho|o que ha|leia|minhas tarefas',cundo:'desfazer|desfaz',stop:'o a os as para de do da no na com como esta',it:'isso|ele|ela',and:'e depois|depois',
+ ui:ui('Toque e fale|Ouvindo…|Toque no microfone do teclado, fale e toque em Adicionar.|Adicionar|Nenhuma tarefa ainda|Atrasadas|Sem data|Concluídas|Salvo|Alterado|Excluído|Concluído|Desfeito|Quando?|Não encontrado|Não entendi. Tente de novo.|O que tenho hoje?|Nada|Desfazer|Digitar|Mais|Tarefa|Data|Hora|Repetir|Nunca|Todos os dias|De segunda a sexta|Toda semana|Todo mês|Salvar|Excluir|Fechar|Adicionar ao Google Agenda|Salvar no meu calendário|Copiar minha lista|Copiado|Responder em voz alta|Experimente dizer|Avisar antes|Hoje|Amanhã|Ontem|As tarefas ficam neste aparelho. Limpar os dados do navegador as apaga. O navegador pode enviar o áudio ao serviço de voz dele.|Os alertas só tocam com esta página aberta. Para receber alertas com o celular bloqueado, salve as tarefas no calendário.',['Ligar para o encanador amanhã às 3','Mude o encanador para as 5','Encanador feito'])},
+ru:{name:'Русский',loc:'ru-RU',num:{'один':1,'первого':1,'два':2,'две':2,'второго':2,'три':3,'третьего':3,'четыре':4,'четвертого':4,'пять':5,'пятого':5,'шесть':6,'шестого':6,'семь':7,'седьмого':7,'восемь':8,'восьмого':8,'девять':9,'девятого':9,'десять':10,'десятого':10,'одиннадцать':11,'одиннадцатого':11,'двенадцать':12,'двенадцатого':12,'пятнадцать':15,'двадцать':20,'тридцать':30},
+ days:['воскресень(?:е|я|ям)','понедельник(?:а|ам)?','вторник(?:а|ам)?','сред(?:а|у|ы|ам)','четверг(?:а|ам)?','пятниц(?:а|у|ы|ам)','суббот(?:а|у|ы|ам)'],dpre:'во|в|на|до|к',next:'(?:во |в |на )?следующ(?:ий|ую|ее) @',every:'кажд(?:ый|ую|ое) @|по @',daily:'каждый день|ежедневно',weekdays:'по будням|каждый будний день',weekly:'каждую неделю|еженедельно',monthly:'каждый месяц|ежемесячно',
+ today:'сегодня',tom:'(?:на )?завтра',aft:'послезавтра',tonight:'сегодня вечером',morning:'утром|утра',afternoon:'днем|дня|после обеда',evening:'вечером|вечера',night:'ночью|ночи',noon:'в полдень',nextweek:'на следующей неделе',
+ months:'января февраля марта апреля мая июня июля августа сентября октября ноября декабря',mpre:'до|к',unit:['минут(?:ы|у)?','час(?:а|ов)?','день|дня|дней','недел(?:ю|и|ь)'],pre:'через',extra:[['через полчаса','in 30 minutes']],
+ times:[['(?:в )?(?:половине|половина|пол) #',-30],['без четверти #',-15],['(?:в |к |до |на )?# (?:часов|часа|час) %(?: минут)?','%'],['(?:в |к |до |на )?#:%','%'],['(?:в |к |до |на )?# (?:часов|часа|час)|в #',0],['в час','1:00']],mtimes:[['на #',0]],
+ lead:'напомни мне|напомни|напомнить|мне нужно|мне надо|нужно|надо|добавь|пожалуйста',trail:'пожалуйста|в|на|к|до',cdone:'готово|готов|готова|сделано|выполнено|сделал|сделала',cdel:'удали|удалить|убери',cmove:'перенеси|перенести|передвинь|измени',cask:'что у меня|какие задачи|какие дела|покажи|прочитай',cundo:'отмени|отмена|верни',stop:'в на к до у с и',it:'это|его|ее',and:'а потом|и потом|потом|затем',
+ ui:ui('Нажмите и говорите|Слушаю…|Нажмите микрофон на клавиатуре, скажите задачу и нажмите «Добавить».|Добавить|Задач пока нет|Просрочено|Без даты|Готово|Сохранено|Перенесено|Удалено|Готово|Отменено|Когда?|Не найдено|Не удалось разобрать. Попробуйте ещё раз.|Что у меня сегодня?|Ничего|Отменить|Ввести текст|Ещё|Задача|Дата|Время|Повтор|Никогда|Каждый день|По будням|Каждую неделю|Каждый месяц|Сохранить|Удалить|Закрыть|Добавить в Google Календарь|Сохранить в мой календарь|Скопировать список|Скопировано|Отвечать голосом|Попробуйте сказать|Напомнить заранее|Сегодня|Завтра|Вчера|Задачи хранятся на этом устройстве. Очистка данных браузера удалит их. Браузер может отправлять звук в свою службу распознавания речи.|Напоминания звучат, только пока открыта эта страница. Чтобы получать их на заблокированном телефоне, сохраните задачи в календарь.',['Позвонить сантехнику завтра в 3','Перенеси сантехника на 5 часов','Сантехник готово'])},
+id:{name:'Indonesia',loc:'id-ID',num:{satu:1,dua:2,tiga:3,empat:4,lima:5,enam:6,tujuh:7,delapan:8,sembilan:9,sepuluh:10,sebelas:11,'dua belas':12,'lima belas':15,'dua puluh':20,'tiga puluh':30},
+ days:['hari minggu','senin','selasa','rabu','kamis',"jumat|jum'at",'sabtu'],dpre:'pada hari|sampai hari|hari|pada|sampai',next:'(?:pada |hari )?@ depan',every:'setiap (?:hari )?@|tiap (?:hari )?@',daily:'setiap hari(?! kerja)|tiap hari(?! kerja)',weekdays:'setiap hari kerja|tiap hari kerja|hari kerja',weekly:'setiap minggu|tiap minggu',monthly:'setiap bulan|tiap bulan',
+ today:'hari ini',tom:'besok',aft:'besok lusa|lusa',tonight:'malam ini|nanti malam',morning:'pagi',afternoon:'siang|sore',night:'malam',nextweek:'minggu depan',
+ months:'januari februari maret april mei juni juli agustus september oktober november desember',mpre:'pada tanggal|tanggal|pada',unit:['menit','jam','hari','minggu'],pre:'dalam',post:'lagi|kemudian',extra:[['setengah jam lagi|dalam setengah jam','in 30 minutes']],
+ times:[['(?:ke )?(?:jam|pukul) setengah #',-30],['(?:ke )?(?:jam|pukul) # lewat seperempat',15],['(?:ke )?(?:jam|pukul) # kurang seperempat',-15],['(?:ke )?(?:jam|pukul) # lewat %(?: menit)?','%'],['(?:ke )?(?:jam|pukul) #(?::|\\.)%','%'],['#:%','%'],['(?:ke )?(?:jam|pukul) #',0]],
+ lead:'ingatkan saya untuk|ingatkan saya|ingatkan|saya harus|tolong|tambahkan|untuk',trail:'tolong|pada|di|untuk|ke',cdone:'sudah selesai|selesai|beres|sudah',cdel:'hapus',cmove:'pindahkan|ubah|tunda|geser|ganti',cask:'ada apa saja|ada apa|apa saja|apa jadwal|apa tugas|bacakan|jadwal saya',cundo:'urungkan|batalkan',stop:'ke di pada untuk sudah jadi',it:'itu|ini',and:'lalu|kemudian',
+ ui:ui('Ketuk dan bicara|Mendengarkan…|Ketuk mikrofon di keyboard, ucapkan tugas, lalu ketuk Tambah.|Tambah|Belum ada tugas|Terlewat|Tanpa tanggal|Selesai|Tersimpan|Dipindahkan|Dihapus|Selesai|Dibatalkan|Kapan?|Tidak ditemukan|Saya tidak menangkapnya. Coba lagi.|Ada apa hari ini?|Tidak ada|Urungkan|Ketik saja|Lainnya|Tugas|Tanggal|Waktu|Ulangi|Tidak pernah|Setiap hari|Senin sampai Jumat|Setiap minggu|Setiap bulan|Simpan|Hapus|Tutup|Tambahkan ke Google Kalender|Simpan ke kalender saya|Salin daftar|Tersalin|Balas dengan suara|Coba ucapkan|Ingatkan sebelumnya|Hari ini|Besok|Kemarin|Tugas tersimpan di perangkat ini. Menghapus data browser akan menghapusnya. Browser dapat mengirim audio ke layanan suaranya.|Pengingat hanya berbunyi saat halaman ini terbuka. Agar muncul saat ponsel terkunci, simpan tugas ke kalender Anda.',['Telepon tukang ledeng besok jam 3','Pindahkan tukang ledeng ke jam 5','Tukang ledeng selesai'])}
+});
+for(const[k,a,b]of[['zh','隐私','请在“设置”中为本应用打开麦克风、语音识别和通知。'],['hi','गोपनीयता','सेटिंग्स में इस ऐप के लिए माइक्रोफ़ोन, स्पीच रिकग्निशन और नोटिफ़िकेशन चालू करें।'],['pt','Privacidade','Ative o microfone, o reconhecimento de fala e as notificações deste app nos Ajustes.'],['ru','Конфиденциальность','Включите микрофон, распознавание речи и уведомления для этого приложения в Настройках.'],['id','Privasi','Aktifkan mikrofon, pengenalan ucapan, dan notifikasi untuk aplikasi ini di Pengaturan.']]){LANG[k].ui.privacy=a;LANG[k].ui.off=b}
+// most spoken first, then the other languages the app started with
+for(const k of['en','zh','hi','es','ar','fr','bn','pt','id','ur','ru','pa','pl','ro']){const v=LANG[k];delete LANG[k];LANG[k]=v}
 
 {
 const $=i=>document.getElementById(i),esc=x=>String(x).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
@@ -523,7 +566,7 @@ let ac;addEventListener('pointerdown',()=>{try{ac??=new(window.AudioContext||web
 function beep(){try{[0,.25,.5].forEach(d=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=880;g.gain.value=.2;o.connect(g).connect(ac.destination);o.start(ac.currentTime+d);o.stop(ac.currentTime+d+.14)})}catch{}}
 const opened=Date.now();
 function tick(){const now=Date.now(),lead=+$('lead').value*6e4;for(const t of active()){if(!t.time)continue;const w=+at(t.date,t.time),k=t.id+w;if(now>=w-lead&&w>=opened&&now<w+3e5&&!told.has(k)){told.add(k);last=t.id;if(!NP)beep();if(!on)setTimeout(()=>reply(t.title+'. '+clock(t.time)+'.'),900)}}if(!$('list').contains(document.activeElement))draw()}
-function phase(){const h=new Date().getHours(),p=h<5||h>20?'night':h<9?'dawn':h<16?'day':'dusk';document.documentElement.dataset.phase=p;NP?.SystemBars?.setStyle({style:p=='day'||p=='dawn'?'LIGHT':'DARK'}).catch(()=>{});const m=document.querySelector('meta[name=theme-color]');if(m)m.content={day:'#5db7f0',dawn:'#f79a8c',dusk:'#3c2a63',night:'#0d1533'}[p]}
+function phase(){const h=new Date().getHours(),p=h<5||h>20?'night':h<9?'dawn':h<16?'day':'dusk';document.documentElement.dataset.phase=p;NP?.SystemBars?.setStyle({style:'DARK'}).catch(()=>{});const m=document.querySelector('meta[name=theme-color]');if(m)m.content={day:'#174a86',dawn:'#2c4a78',dusk:'#14274d',night:'#0a152b'}[p]}
 phase();setInterval(()=>{phase();tick()},15000);
 $('tries').onclick=e=>{if(e.target.tagName=='BUTTON'){$('f').hidden=false;$('say').value=e.target.textContent;$('say').focus()}};
 if(!ls('vp-lang')){$('langs').innerHTML=[lang,...Object.keys(LANG).filter(k=>k!=lang)].map(k=>'<button lang="'+LANG[k].loc+'" data-l="'+k+'">'+LANG[k].name+'</button>').join('');$('hi').showModal();
